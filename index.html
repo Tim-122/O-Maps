@@ -87,18 +87,17 @@
                 <div class="w-16 h-16 rounded-2xl bg-[#EA5810] shadow-lg shadow-[#EA5810]/25 mx-auto flex items-center justify-center overflow-hidden">
                     <svg viewBox="0 0 200 200" class="w-full h-full">
                         <rect width="200" height="200" fill="#EA5810"/>
-                        <g fill="none" stroke="#FBF1DC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                        <g fill="none" stroke="#FBF1DC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M 98,30 C 118,30 124,52 138,62 C 154,73 166,78 164,98 C 162,114 176,126 172,144 C 168,162 146,162 128,165 C 110,168 96,174 78,168 C 60,162 34,158 28,140 C 22,122 40,108 46,92 C 52,76 62,64 76,52 C 86,42 86,30 98,30 Z"/>
-                            <path d="M 99,43 C 115,43 120,61 132,70 C 145,79 154,84 152,100 C 150,113 161,123 158,137 C 155,151 138,151 123,154 C 108,156 96,160 81,155 C 66,150 46,147 41,133 C 36,119 51,107 56,94 C 61,81 70,71 81,61 C 90,53 89,43 99,43 Z"/>
-                            <path d="M 100,56 C 112,56 116,70 126,78 C 136,85 142,90 140,102 C 139,112 147,120 144,131 C 141,141 129,141 117,143 C 105,145 95,147 83,143 C 71,139 57,136 53,125 C 49,114 61,105 66,95 C 71,85 78,77 86,69 C 93,62 92,56 100,56 Z"/>
-                            <path d="M 100,69 C 109,69 112,80 120,86 C 127,91 131,96 129,105 C 128,112 134,118 131,125 C 128,132 119,131 110,132 C 101,133 93,135 84,131 C 75,127 67,125 65,117 C 63,109 72,103 76,95 C 80,87 86,81 92,75 C 96,71 95,69 100,69 Z"/>
-                            <path d="M 100,82 C 106,82 109,90 114,94 C 119,98 121,102 119,108 C 117,114 114,119 106,120 C 98,121 89,122 83,118 C 77,114 78,107 83,101 C 88,95 94,82 100,82 Z"/>
-                            <path d="M 100,94 C 104,94 108,101 107,106 C 106,110 99,111 94,110 C 89,109 89,104 93,100 C 96,97 97,94 100,94 Z"/>
+                            <path d="M 99,45 C 115,45 120,62 132,71 C 145,80 154,85 152,101 C 150,114 161,124 158,138 C 155,151 138,151 123,154 C 108,156 96,160 81,155 C 66,150 46,147 41,133 C 36,119 51,107 56,94 C 61,81 70,71 81,61 C 90,53 89,45 99,45 Z"/>
+                            <path d="M 100,61 C 111,61 115,74 124,81 C 133,88 139,93 137,104 C 136,113 143,120 140,130 C 137,139 126,139 115,141 C 104,143 94,145 83,141 C 72,137 59,134 55,124 C 51,114 62,105 67,96 C 72,87 79,79 86,72 C 93,65 92,61 100,61 Z"/>
+                            <path d="M 100,77 C 107,77 110,86 116,91 C 122,96 125,101 123,108 C 121,115 117,121 108,122 C 99,123 89,124 82,119 C 75,114 76,106 82,99 C 88,92 94,77 100,77 Z"/>
+                            <path d="M 100,93 C 104,93 108,100 107,105 C 106,109 99,110 94,109 C 89,108 89,103 93,99 C 96,96 97,93 100,93 Z"/>
                         </g>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">O-Maps</h1>
+                    <h1 class="font-extrabold text-2xl tracking-tight text-slate-900">O-Maps</h1>
                     <p class="text-xs text-slate-500 font-medium">Archive & Cartographie de Course d'Orientation</p>
                 </div>
             </div>
@@ -115,16 +114,46 @@
                 </div>
 
                 <form id="landing-auth-form" onsubmit="handleLandingAuthSubmit(event)" class="space-y-3.5">
-                    <div id="landing-name-group" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom *</label>
-                            <input type="text" id="landing-display-name" placeholder="Ex: Camille Martin"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                    <div id="landing-name-group" class="hidden space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">NOM (MAJUSCULES) *</label>
+                                <input type="text" id="landing-last-name" oninput="this.value = formatLastName(this.value)" placeholder="Ex: MARTIN"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase focus:bg-white focus:border-forest-800 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Prénom(s) *</label>
+                                <input type="text" id="landing-first-name" oninput="this.value = formatFirstName(this.value)" placeholder="Ex: Camille Marie"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Club CO</label>
-                            <input type="text" id="landing-club-name" placeholder="Ex: SudRaid"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Sexe (Catégorie H / D) *</label>
+                                <select id="landing-gender" onchange="updateLandingFfcoPreview()"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                                    <option value="">Choisir...</option>
+                                    <option value="H">Homme (H)</option>
+                                    <option value="D">Femme (D)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Date de naissance *</label>
+                                <input type="date" id="landing-birth-date" onchange="updateLandingFfcoPreview()"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Club CO</label>
+                                <input type="text" id="landing-club-name" placeholder="Ex: SudRaid"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                            </div>
+                            <div>
+                                <p id="landing-ffco-preview" class="text-xs font-extrabold text-orienteering bg-orienteering-light px-3 py-2.5 rounded-xl hidden"></p>
+                            </div>
                         </div>
                     </div>
 
@@ -260,14 +289,18 @@
                 </div>
                 <div>
                     <h1 class="font-extrabold text-lg tracking-tight leading-none text-slate-900">O-Maps</h1>
-                    <p class="text-[11px] text-slate-500 font-medium mt-0.5" id="header-subtitle">Chargement...</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <p class="text-[11px] text-slate-500 font-medium" id="header-subtitle">Chargement...</p>
+                        <span id="header-club-badge" class="hidden px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 border border-forest-100 text-[10px] font-bold"></span>
+                        <span id="header-ffco-badge" class="hidden px-2 py-0.5 rounded-md bg-orienteering-light text-orienteering text-[10px] font-extrabold"></span>
+                    </div>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button type="button" onclick="openAccountModal()" id="btn-header-account" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition" title="Mon compte">
+                <button type="button" onclick="openAccountModal()" id="btn-header-account" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition" title="Gestion du compte">
                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-forest-700 animate-pulse"></span>
-                    <span id="header-account-label" class="max-w-[110px] truncate">Mon compte</span>
+                    <span id="header-account-label" class="max-w-[110px] truncate">Prénom</span>
                 </button>
                 <button type="button" onclick="openHelpModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Installer sur iPhone / Android">
                     <i data-lucide="smartphone" class="w-4 h-4"></i>
@@ -386,19 +419,20 @@
     </section>
 
     <!-- ==================== VUE 3 : STATISTIQUES ==================== -->
-    <section id="view-stats" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-4">
-        <!-- Bannière Synchronisation Cloud -->
+    <section id="view-stats" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-5">
+        <!-- Bannière Profil & Synchronisation Cloud -->
         <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                    <i data-lucide="cloud" class="w-4 h-4 text-forest-800"></i>
-                    Synchronisation Multi-Appareils Active
-                </h3>
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="stats-profile-fullname" class="font-extrabold text-sm text-slate-900">Orienteur</h3>
+                    <span id="stats-profile-club" class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 border border-forest-200 text-[11px] font-bold">Club : —</span>
+                    <span id="stats-profile-ffco" class="px-2.5 py-0.5 rounded-full bg-orienteering-light text-orienteering text-[11px] font-extrabold">Catégorie FFCO : —</span>
+                </div>
                 <p id="cloud-banner-desc" class="text-xs text-slate-500 leading-relaxed">
                     Tes cartes et photos sont synchronisées en temps réel sur Windows, iPhone et Android.
                 </p>
             </div>
-            <button type="button" onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0 transition">
+            <button type="button" onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shrink-0 transition">
                 Gérer mon compte
             </button>
         </div>
@@ -574,7 +608,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Département / Région *</label>
-                        <input type="text" id="field-dept" required placeholder="Rempli automatiquement par la commune"
+                        <input type="text" id="field-dept" required placeholder="Ex: 13 - Bouches-du-Rhône"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
                     </div>
                     <div>
@@ -584,64 +618,59 @@
                     </div>
                 </div>
 
-                <!-- Carte interactive avec barre de recherche d'affinage sur un point particulier -->
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Mini-carte interactive avec recherche d'affinage -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <i data-lucide="crosshair" class="w-4 h-4 text-orienteering"></i>
+                            <i data-lucide="crosshair" class="w-3.5 h-3.5 text-orienteering"></i>
                             Position précise sur la carte
                         </span>
-                        <span class="text-[11px] text-slate-500">Déplace le marqueur ou clique sur la carte</span>
-                    </div>
-
-                    <!-- Barre de recherche pour affiner sur un lieu-dit, massif, forêt ou rue -->
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="field-map-refine" placeholder="Affiner la recherche (ex: Forêt de Vauvenargues, Montagne Sainte-Victoire...)"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();refineLocationOnMap();}"
-                                class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-forest-700 outline-none">
+                        <div class="flex items-center gap-1.5 flex-1 sm:max-w-xs">
+                            <input type="text" id="field-map-refine" placeholder="Affiner (forêt, massif, lieu-dit...)"
+                                class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:border-forest-700 outline-none">
+                            <button type="button" id="btn-refine-map" onclick="refineLocationOnMap()" class="px-2.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shrink-0 transition">
+                                Chercher
+                            </button>
                         </div>
-                        <button type="button" id="btn-refine-map" onclick="refineLocationOnMap()" class="px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shrink-0 transition">
-                            Chercher
-                        </button>
                     </div>
 
                     <div id="picker-map" class="rounded-xl overflow-hidden border border-slate-200"></div>
 
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Latitude</label>
-                            <input type="number" step="any" id="field-lat" placeholder="43.5312"
-                                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs outline-none">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase">Latitude</label>
+                            <input type="number" step="any" id="field-lat" placeholder="43.5297"
+                                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Longitude</label>
-                            <input type="number" step="any" id="field-lng" placeholder="5.5784"
-                                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs outline-none">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase">Longitude</label>
+                            <input type="number" step="any" id="field-lng" placeholder="5.4474"
+                                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono">
                         </div>
                     </div>
+                    <p class="text-[11px] text-slate-500">Clique sur la carte ou fais glisser le marqueur bleu pour ajuster l'emplacement exact.</p>
                 </div>
 
-                <!-- Photos multiples -->
+                <!-- Upload Photos -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <label class="text-xs font-bold text-slate-700">Photos de la carte (recto, verso, tracé...)</label>
-                        <span id="photo-count-label" class="text-xs font-semibold text-slate-500">0 photo</span>
+                        <label class="block text-xs font-bold text-slate-700">Photos de la carte (recto, verso, tracé)</label>
+                        <span id="photo-count-label" class="text-[11px] font-semibold text-slate-400">0 photo</span>
                     </div>
-                    <label class="flex items-center justify-center gap-2 p-3.5 border-2 border-dashed border-slate-300 hover:border-forest-700 rounded-2xl bg-slate-50 hover:bg-forest-50/40 cursor-pointer transition text-xs font-semibold text-slate-600">
-                        <i data-lucide="camera" class="w-4 h-4 text-orienteering"></i>
-                        <span>Ajouter une ou plusieurs photos</span>
+                    <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-200 hover:border-forest-700 rounded-2xl bg-slate-50/70 hover:bg-forest-50/40 cursor-pointer transition">
+                        <i data-lucide="camera" class="w-6 h-6 text-forest-700 mb-1"></i>
+                        <span class="text-xs font-bold text-slate-700">Ajouter une ou plusieurs photos</span>
+                        <span class="text-[11px] text-slate-400">Compression automatique pour synchro rapide</span>
                         <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden">
                     </label>
                     <div id="photo-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
                 </div>
 
-                <div class="pt-2 flex items-center gap-2.5">
-                    <button type="button" onclick="closeMapModal()" class="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                <div class="pt-2 flex gap-2.5 sticky bottom-0 bg-white pb-1">
+                    <button type="button" onclick="closeMapModal()" class="flex-1 py-3 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                         Annuler
                     </button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl font-bold text-sm bg-orienteering hover:bg-orienteering-hover text-white shadow-lg shadow-orienteering/20 transition">
+                    <button type="submit" class="flex-1 py-3 rounded-xl font-bold text-xs bg-forest-800 hover:bg-forest-900 text-white shadow-lg shadow-forest-900/15 transition">
                         Enregistrer la carte
                     </button>
                 </div>
@@ -655,7 +684,7 @@
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
                     <span id="detail-badge-format" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border">MD</span>
-                    <span id="detail-badge-level" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">National</span>
+                    <span id="detail-badge-level" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Régional</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" id="btn-edit-detail" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Modifier">
@@ -665,36 +694,176 @@
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                     <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+                        <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4">
                 <div>
-                    <p id="detail-date" class="text-xs font-medium text-slate-400 capitalize"></p>
+                    <p id="detail-date" class="text-xs font-semibold text-orienteering capitalize"></p>
                     <h2 id="detail-map-name" class="text-xl font-extrabold text-slate-900 mt-0.5"></h2>
-                    <p id="detail-race-name" class="text-sm font-medium text-slate-600 mt-0.5"></p>
+                    <p id="detail-race-name" class="text-sm text-slate-500"></p>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs">
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-center">
                     <div>
-                        <span class="text-slate-400 block">Pays</span>
-                        <strong id="detail-country" class="text-slate-800 font-bold"></strong>
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Pays</span>
+                        <span id="detail-country" class="text-xs font-bold text-slate-800"></span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block">Département</span>
-                        <strong id="detail-dept" class="text-slate-800 font-bold"></strong>
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Département</span>
+                        <span id="detail-dept" class="text-xs font-bold text-slate-800"></span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block">Postes</span>
-                        <strong id="detail-postes" class="text-orienteering font-extrabold"></strong>
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Postes</span>
+                        <span id="detail-postes" class="text-xs font-extrabold text-orienteering"></span>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Photos de la carte</h3>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Photos de la carte</h4>
                     <div id="detail-photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE GESTION DU COMPTE UTILISATEUR ==================== -->
+    <div id="modal-account" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-forest-50 text-forest-800 flex items-center justify-center">
+                        <i data-lucide="user-cog" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-900 leading-tight">Gestion du compte</h3>
+                        <p class="text-xs text-slate-500">Profil orienteur, sécurité & synchronisation</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAccountModal()" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="account-logged-in-view" class="p-5 overflow-y-auto space-y-5">
+                <!-- Carte récapitulative profil & catégorie FFCO -->
+                <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="space-y-0.5 min-w-0">
+                        <div id="account-summary-name" class="font-extrabold text-sm text-slate-900 truncate">—</div>
+                        <div id="account-summary-club" class="text-xs font-semibold text-forest-800 truncate">Club : —</div>
+                        <div class="text-[11px] text-slate-500 truncate" id="logged-user-email"></div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Catégorie FFCO</span>
+                        <span id="account-summary-ffco" class="inline-block mt-0.5 px-3 py-1 rounded-xl bg-orienteering text-white text-xs font-extrabold">—</span>
+                    </div>
+                </div>
+
+                <!-- Formulaire modification informations personnelles (Email non modifiable) -->
+                <form onsubmit="handleUpdateProfileInfo(event)" class="space-y-3 border-b border-slate-100 pb-5">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Informations personnelles</h4>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Adresse e-mail (non modifiable)</label>
+                        <input type="email" id="profile-edit-email" disabled
+                            class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-500 cursor-not-allowed">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NOM (MAJUSCULES) *</label>
+                            <input type="text" id="profile-edit-lastname" required oninput="this.value = formatLastName(this.value)"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Prénom(s) *</label>
+                            <input type="text" id="profile-edit-firstname" required oninput="this.value = formatFirstName(this.value)"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sexe (H / D) *</label>
+                            <select id="profile-edit-gender" required onchange="updateProfileEditFfcoPreview()"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                                <option value="">Choisir...</option>
+                                <option value="H">Homme (H)</option>
+                                <option value="D">Femme (D)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Date de naissance *</label>
+                            <input type="date" id="profile-edit-birthdate" required onchange="updateProfileEditFfcoPreview()"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Club CO</label>
+                            <input type="text" id="profile-edit-club" placeholder="Ex: SudRaid"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                        <div>
+                            <p id="profile-edit-ffco-live" class="text-xs font-extrabold text-orienteering mt-1 sm:mt-4"></p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-xs bg-forest-800 hover:bg-forest-900 text-white transition">
+                        Enregistrer mes informations
+                    </button>
+                </form>
+
+                <!-- Formulaire modification du mot de passe -->
+                <form onsubmit="handleChangeUserPassword(event)" class="space-y-3 border-b border-slate-100 pb-5">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Modifier le mot de passe</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nouveau mot de passe</label>
+                            <input type="password" id="profile-new-password" required minlength="6" placeholder="Min. 6 caractères"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Confirmer</label>
+                            <input type="password" id="profile-confirm-password" required minlength="6" placeholder="Répéter le mot de passe"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-900 text-white transition">
+                        Mettre à jour le mot de passe
+                    </button>
+                </form>
+
+                <!-- Actions de synchronisation & déconnexion -->
+                <div class="space-y-2 border-b border-slate-100 pb-5">
+                    <button type="button" onclick="syncLocalToCloudNow()" class="w-full py-2.5 rounded-xl font-semibold text-xs bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Importer mes cartes locales de cet appareil vers mon compte
+                    </button>
+
+                    <button type="button" onclick="handleLogoutUser()" class="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                        Se déconnecter
+                    </button>
+                </div>
+
+                <!-- Zone dangereuse : Suppression du compte avec phrase de confirmation -->
+                <div class="bg-red-50/70 border border-red-200 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="text-xs font-extrabold text-red-700 flex items-center gap-1.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        <span>Supprimer définitivement mon compte</span>
+                    </h4>
+                    <p class="text-[11px] text-red-600 leading-relaxed">
+                        Cette action supprimera ton profil et toutes tes cartes archivées en ligne. Pour confirmer, recopie exactement la phrase :
+                        <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-red-200 select-all">SUPPRIMER MON COMPTE</strong>
+                    </p>
+                    <input type="text" id="delete-account-phrase" placeholder="Écris : SUPPRIMER MON COMPTE"
+                        class="w-full px-3 py-2 bg-white border border-red-200 rounded-xl text-xs font-mono focus:border-red-500 outline-none">
+                    <button type="button" onclick="handleSelfDeleteAccount()" class="w-full py-2.5 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-700 text-white transition">
+                        Supprimer mon compte définitivement
+                    </button>
                 </div>
             </div>
         </div>
@@ -740,47 +909,6 @@
                 <li><strong>Synchronisation automatique :</strong> Connecte-toi avec le même e-mail et mot de passe sur ton PC, ton iPhone et ton Android. Toutes tes cartes et photos se synchronisent instantanément en ligne.</li>
             </ol>
             <button type="button" onclick="closeHelpModal()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-forest-800 text-white">Compris</button>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE COMPTE UTILISATEUR & SYNCHRO CLOUD ==================== -->
-    <div id="modal-account" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl bg-forest-50 text-forest-800 flex items-center justify-center">
-                        <i data-lucide="cloud" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-extrabold text-lg text-slate-900 leading-tight">Compte & Synchro</h3>
-                        <p class="text-xs text-slate-500">PC Windows • iPhone • Android</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeAccountModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Vue si utilisateur connecté avec E-mail -->
-            <div id="account-logged-in-view" class="hidden space-y-4">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
-                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Synchronisation en ligne active</span>
-                    </div>
-                    <p class="text-xs text-emerald-700">Connecté en tant que : <strong id="logged-user-email"></strong></p>
-                    <p class="text-[11px] text-emerald-600 font-mono break-all">ID : <span id="logged-user-uid"></span></p>
-                </div>
-
-                <button type="button" onclick="syncLocalToCloudNow()" class="w-full py-2.5 rounded-xl font-semibold text-xs bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 flex items-center justify-center gap-2 transition">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    Importer mes cartes locales de cet appareil vers mon compte
-                </button>
-
-                <button type="button" onclick="handleLogoutUser()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-red-50 hover:bg-red-100 text-red-600 transition">
-                    Se déconnecter
-                </button>
-            </div>
         </div>
     </div>
 
@@ -930,24 +1058,21 @@
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
             updatePassword,
+            deleteUser,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
+            collection,
             doc,
             setDoc,
             getDoc,
+            getDocs,
             deleteDoc,
-            onSnapshot,
-            collection
+            onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        /* ==========================================================================
-           1. INITIALISATION CLOUD (FIREBASE) & BASE LOCALE (INDEXEDDB)
-           ========================================================================== */
-        // Pour publier l'app sur ton propre hébergement (Netlify / Vercel / GitHub Pages),
-        // colle simplement ta configuration Firebase gratuite ci-dessous :
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "AIzaSyAhIp6eG9t2ShENLSWRkZsONgHHP_4QY50",
             authDomain: "o-maps-ef378.firebaseapp.com",
@@ -958,11 +1083,12 @@
             measurementId: "G-GQQRRXTYBH"
         };
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omaps-production-app';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'o-maps-prod';
         let firebaseApp = null;
         let auth = null;
         let firestore = null;
         let currentCloudUser = null;
+        let currentUserProfile = null;
         let unsubscribeUserMaps = null;
         let unsubscribeAdminUsers = null;
         let unsubscribeAdminRequests = null;
@@ -971,12 +1097,75 @@
         let pendingTempPasswordLogin = null;
         let communeSearchTimer = null;
 
-        try {
-            const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-                ? JSON.parse(__firebase_config)
-                : (DEFAULT_FIREBASE_CONFIG.apiKey ? DEFAULT_FIREBASE_CONFIG : null);
+        function formatLastName(value) {
+            return String(value || '').toUpperCase();
+        }
 
-            if (rawConfig) {
+        function formatFirstName(value) {
+            return String(value || '').replace(/(^|[\s\-'])([^\s\-'])/g, (match, sep, char) => {
+                return sep + char.toUpperCase();
+            });
+        }
+
+        function computeFFCOCategory(birthDateStr, gender = '') {
+            if (!birthDateStr) return 'Non renseignée';
+            const birthYear = parseInt(birthDateStr.slice(0, 4), 10);
+            if (isNaN(birthYear)) return 'Non renseignée';
+
+            // Bascule automatique chaque 1er janvier selon l'année civile en cours (âge atteint au 31/12)
+            const currentSeasonYear = new Date().getFullYear();
+            const ageInSeason = currentSeasonYear - birthYear;
+            const prefix = (gender === 'H' || gender === 'D') ? gender : 'H/D';
+
+            let catCode = '75+';
+            if (ageInSeason <= 10) catCode = '10';
+            else if (ageInSeason <= 12) catCode = '12';
+            else if (ageInSeason <= 14) catCode = '14';
+            else if (ageInSeason <= 16) catCode = '16';
+            else if (ageInSeason <= 18) catCode = '18';
+            else if (ageInSeason <= 20) catCode = '20';
+            else if (ageInSeason <= 34) catCode = '21';
+            else if (ageInSeason <= 39) catCode = '35';
+            else if (ageInSeason <= 44) catCode = '40';
+            else if (ageInSeason <= 49) catCode = '45';
+            else if (ageInSeason <= 54) catCode = '50';
+            else if (ageInSeason <= 59) catCode = '55';
+            else if (ageInSeason <= 64) catCode = '60';
+            else if (ageInSeason <= 69) catCode = '65';
+            else if (ageInSeason <= 74) catCode = '70';
+
+            return `${prefix}${catCode}`;
+        }
+
+        function updateLandingFfcoPreview() {
+            const birthVal = document.getElementById('landing-birth-date').value;
+            const genderVal = document.getElementById('landing-gender').value;
+            const previewEl = document.getElementById('landing-ffco-preview');
+            if (!birthVal) {
+                previewEl.classList.add('hidden');
+                return;
+            }
+            const seasonYear = new Date().getFullYear();
+            const cat = computeFFCOCategory(birthVal, genderVal);
+            previewEl.textContent = `Saison ${seasonYear} : ${cat}`;
+            previewEl.classList.remove('hidden');
+        }
+
+        function updateProfileEditFfcoPreview() {
+            const birthVal = document.getElementById('profile-edit-birthdate').value;
+            const genderVal = document.getElementById('profile-edit-gender').value;
+            const previewEl = document.getElementById('profile-edit-ffco-live');
+            if (!birthVal) {
+                previewEl.textContent = '';
+                return;
+            }
+            const seasonYear = new Date().getFullYear();
+            previewEl.textContent = `Saison ${seasonYear} : ${computeFFCOCategory(birthVal, genderVal)}`;
+        }
+
+        try {
+            const rawConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
+            if (rawConfig && rawConfig.apiKey) {
                 firebaseApp = initializeApp(rawConfig);
                 auth = getAuth(firebaseApp);
                 firestore = getFirestore(firebaseApp);
@@ -1017,40 +1206,37 @@
         }
 
         function getAllMapsFromDB() {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
+                if (!db) return resolve([]);
                 const tx = db.transaction(STORE_NAME, 'readonly');
-                const store = tx.objectStore(STORE_NAME);
-                const req = store.getAll();
+                const req = tx.objectStore(STORE_NAME).getAll();
                 req.onsuccess = () => resolve(req.result || []);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve([]);
             });
         }
 
-        function saveMapToDB(mapItem) {
+        function saveMapToDB(mapObj) {
             return new Promise((resolve, reject) => {
+                if (!db) return resolve();
                 const tx = db.transaction(STORE_NAME, 'readwrite');
-                const store = tx.objectStore(STORE_NAME);
-                const req = store.put(mapItem);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
+                tx.objectStore(STORE_NAME).put(mapObj);
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
             });
         }
 
         function deleteMapFromDB(id) {
             return new Promise((resolve, reject) => {
+                if (!db) return resolve();
                 const tx = db.transaction(STORE_NAME, 'readwrite');
-                const store = tx.objectStore(STORE_NAME);
-                const req = store.delete(id);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
             });
         }
 
-        /* ==========================================================================
-           2. AUTHENTIFICATION OBLIGATOIRE & SYNCHRONISATION TEMPS RÉEL
-           ========================================================================== */
         async function initCloudAuthSession() {
-            if (!auth || !firestore) return;
+            if (!auth) return;
 
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1058,37 +1244,27 @@
                 } else if (!auth.currentUser) {
                     await signInAnonymously(auth);
                 }
-            } catch (err) {
-                console.warn('Initialisation session cloud:', err);
+            } catch (e) {
+                console.warn('Session initiale:', e);
             }
 
             onAuthStateChanged(auth, async (user) => {
                 currentCloudUser = user;
-
                 if (unsubscribeUserMaps) {
                     unsubscribeUserMaps();
                     unsubscribeUserMaps = null;
                 }
 
-                // L'application nécessite obligatoirement un compte e-mail (non anonyme)
                 if (user && !user.isAnonymous && user.email) {
-                    const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', user.uid);
-                    const dirSnap = await getDoc(userDirRef);
-
-                    if (dirSnap.exists() && dirSnap.data().status === 'deleted') {
-                        showToast('Ce compte a été supprimé par l’administrateur.');
-                        await signOut(auth);
-                        await signInAnonymously(auth);
-                        return;
-                    }
-
-                    await registerOrUpdateUserDirectory(user);
+                    const profileData = await registerOrUpdateUserDirectory(user);
+                    currentUserProfile = profileData;
                     document.getElementById('auth-screen').classList.add('hidden');
                     document.getElementById('user-app-shell').classList.remove('hidden');
-                    updateAccountUIState(user);
+                    updateAccountUIState(user, profileData);
                     listenToUserCloudMaps(user.uid);
                 } else {
                     allMaps = [];
+                    currentUserProfile = null;
                     document.getElementById('user-app-shell').classList.add('hidden');
                     document.getElementById('auth-screen').classList.remove('hidden');
                     lucide.createIcons();
@@ -1101,7 +1277,10 @@
             const loginTab = document.getElementById('landing-tab-login');
             const regTab = document.getElementById('landing-tab-register');
             const nameGroup = document.getElementById('landing-name-group');
-            const nameInput = document.getElementById('landing-display-name');
+            const lastNameInput = document.getElementById('landing-last-name');
+            const firstNameInput = document.getElementById('landing-first-name');
+            const genderInput = document.getElementById('landing-gender');
+            const birthDateInput = document.getElementById('landing-birth-date');
             const submitBtn = document.getElementById('landing-submit-btn');
             document.getElementById('landing-auth-error').classList.add('hidden');
 
@@ -1109,13 +1288,19 @@
                 loginTab.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
                 regTab.className = 'py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
                 nameGroup.classList.add('hidden');
-                nameInput.required = false;
+                lastNameInput.required = false;
+                firstNameInput.required = false;
+                genderInput.required = false;
+                birthDateInput.required = false;
                 submitBtn.textContent = 'Accéder à mes cartes';
             } else {
                 regTab.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
                 loginTab.className = 'py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
                 nameGroup.classList.remove('hidden');
-                nameInput.required = true;
+                lastNameInput.required = true;
+                firstNameInput.required = true;
+                genderInput.required = true;
+                birthDateInput.required = true;
                 submitBtn.textContent = 'Créer mon compte et démarrer';
             }
         }
@@ -1129,7 +1314,10 @@
 
             const email = document.getElementById('landing-email').value.trim();
             const password = document.getElementById('landing-password').value;
-            const displayName = document.getElementById('landing-display-name').value.trim();
+            const lastName = formatLastName(document.getElementById('landing-last-name').value.trim());
+            const firstName = formatFirstName(document.getElementById('landing-first-name').value.trim());
+            const gender = document.getElementById('landing-gender').value;
+            const birthDate = document.getElementById('landing-birth-date').value;
             const clubName = document.getElementById('landing-club-name').value.trim();
             const errBox = document.getElementById('landing-auth-error');
             const submitBtn = document.getElementById('landing-submit-btn');
@@ -1140,45 +1328,247 @@
             try {
                 if (landingAuthMode === 'register') {
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    await registerOrUpdateUserDirectory(cred.user, displayName, clubName);
-                    showToast('Bienvenue sur O-Maps !');
+                    const profileData = await registerOrUpdateUserDirectory(cred.user, {
+                        lastName,
+                        firstName,
+                        gender,
+                        birthDate,
+                        club: clubName
+                    });
+                    currentUserProfile = profileData;
+                    updateAccountUIState(cred.user, profileData);
+                    showToast(`Bienvenue ${firstName} (${profileData?.ffcoCategory || ''}) sur O-Maps !`);
                 } else {
-                    // Vérifier d'abord s'il s'agit d'une connexion avec un mot de passe temporaire généré par l'admin
-                    const tempResetRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email));
-                    const tempSnap = await getDoc(tempResetRef);
+                    const tempRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email));
+                    const tempSnap = await getDoc(tempRef);
 
                     if (tempSnap.exists() && tempSnap.data().tempPassword === password) {
                         const resetData = tempSnap.data();
-                        pendingTempPasswordLogin = {
-                            email,
-                            previousPassword: resetData.previousPassword || '',
-                            tempPassword: password,
-                            uid: resetData.uid
-                        };
-                        // Connexion technique avec l'ancien identifiant pour permettre le changement immédiat du mot de passe
-                        if (resetData.previousPassword) {
-                            await signInWithEmailAndPassword(auth, email, resetData.previousPassword);
-                        }
+                        pendingTempPasswordLogin = resetData;
+                        await signInWithEmailAndPassword(auth, email, resetData.previousPassword);
                         document.getElementById('modal-force-password').classList.remove('hidden');
                         lucide.createIcons();
                         return;
                     }
 
                     const cred = await signInWithEmailAndPassword(auth, email, password);
-                    // Mémoriser l'empreinte de connexion sécurisée pour permettre la réinitialisation admin
-                    await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', cred.user.uid), {
-                        authSecret: password
-                    }, { merge: true });
+                    const dirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', cred.user.uid);
+                    const dirSnap = await getDoc(dirRef);
+                    if (dirSnap.exists() && dirSnap.data().status === 'deleted') {
+                        await signOut(auth);
+                        await signInAnonymously(auth);
+                        throw { code: 'auth/account-deleted' };
+                    }
+                    showToast('Connexion réussie !');
                 }
             } catch (err) {
-                let msg = 'Erreur de connexion.';
-                if (err.code === 'auth/email-already-in-use') msg = 'Cette adresse e-mail possède déjà un compte.';
-                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'E-mail ou mot de passe incorrect.';
-                else if (err.code === 'auth/weak-password') msg = 'Le mot de passe doit contenir au moins 6 caractères.';
-                errBox.textContent = msg;
                 errBox.classList.remove('hidden');
+                if (err.code === 'auth/account-deleted') {
+                    errBox.textContent = 'Ce compte a été supprimé par l’administrateur.';
+                } else if (err.code === 'auth/email-already-in-use') {
+                    errBox.textContent = 'Cette adresse e-mail est déjà utilisée.';
+                } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    errBox.textContent = 'Adresse e-mail ou mot de passe incorrect.';
+                } else {
+                    errBox.textContent = err.message || 'Erreur lors de la connexion.';
+                }
             } finally {
                 submitBtn.disabled = false;
+            }
+        }
+
+        async function registerOrUpdateUserDirectory(user, extraFields = {}) {
+            if (!firestore || !user || user.isAnonymous || !user.email) return null;
+            try {
+                const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', user.uid);
+                const snap = await getDoc(userDirRef);
+                const existing = snap.exists() ? snap.data() : {};
+                const pwdInput = document.getElementById('landing-password')?.value || '';
+                const emailFallback = (user.email || '').split('@')[0] || 'Orienteur';
+
+                const lastName = formatLastName(extraFields.lastName !== undefined ? extraFields.lastName : (existing.lastName || ''));
+                const firstName = formatFirstName(extraFields.firstName !== undefined ? extraFields.firstName : (existing.firstName || existing.displayName || emailFallback));
+                const gender = extraFields.gender !== undefined ? extraFields.gender : (existing.gender || '');
+                const birthDate = extraFields.birthDate !== undefined ? extraFields.birthDate : (existing.birthDate || '');
+                const club = extraFields.club !== undefined ? extraFields.club : (existing.club || 'Non renseigné');
+                const seasonYear = new Date().getFullYear();
+                const ffcoCategory = computeFFCOCategory(birthDate, gender);
+                const fullDisplayName = `${firstName} ${lastName}`.trim();
+
+                const mergedProfile = {
+                    uid: user.uid,
+                    email: user.email,
+                    lastName,
+                    firstName,
+                    gender,
+                    displayName: fullDisplayName,
+                    birthDate,
+                    ffcoCategory,
+                    ffcoSeasonYear: seasonYear,
+                    club: club || 'Non renseigné',
+                    status: existing.status || 'active',
+                    authSecret: existing.authSecret || pwdInput,
+                    lastLoginAt: new Date().toISOString(),
+                    createdAt: existing.createdAt || new Date().toISOString()
+                };
+
+                await setDoc(userDirRef, mergedProfile, { merge: true });
+                return mergedProfile;
+            } catch (err) {
+                console.error('Erreur mise à jour annuaire utilisateur:', err);
+                return null;
+            }
+        }
+
+        function updateAccountUIState(user, profile = null) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('header-account-label');
+            const clubBadge = document.getElementById('header-club-badge');
+            const ffcoBadge = document.getElementById('header-ffco-badge');
+            const bannerDesc = document.getElementById('cloud-banner-desc');
+
+            if (user && !user.isAnonymous && user.email) {
+                const firstName = profile?.firstName || user.email.split('@')[0];
+                const lastName = profile?.lastName || '';
+                const gender = profile?.gender || '';
+                const club = profile?.club && profile.club !== 'Non renseigné' ? profile.club : '';
+                const seasonYear = new Date().getFullYear();
+                const ffco = profile?.birthDate ? computeFFCOCategory(profile.birthDate, gender) : (profile?.ffcoCategory || '');
+
+                dot.className = 'w-2 h-2 rounded-full bg-forest-700 animate-pulse';
+                // Affiche uniquement le Prénom à côté du point vert
+                label.textContent = firstName;
+
+                if (club) {
+                    clubBadge.textContent = `Club : ${club}`;
+                    clubBadge.classList.remove('hidden');
+                } else {
+                    clubBadge.classList.add('hidden');
+                }
+
+                if (ffco && ffco !== 'Non renseignée') {
+                    ffcoBadge.textContent = `${ffco} (${seasonYear})`;
+                    ffcoBadge.classList.remove('hidden');
+                } else {
+                    ffcoBadge.classList.add('hidden');
+                }
+
+                // Mise à jour encart profil dans Statistiques
+                document.getElementById('stats-profile-fullname').textContent = `${firstName} ${lastName}`.trim();
+                document.getElementById('stats-profile-club').textContent = `Club : ${club || 'Non renseigné'}`;
+                document.getElementById('stats-profile-ffco').textContent = `Catégorie FFCO ${seasonYear} : ${ffco || 'Non renseignée'}`;
+
+                // Mise à jour modale Gestion du compte
+                document.getElementById('logged-user-email').textContent = user.email;
+                document.getElementById('account-summary-name').textContent = `${firstName} ${lastName}`.trim();
+                document.getElementById('account-summary-club').textContent = `Club : ${club || 'Non renseigné'}`;
+                document.getElementById('account-summary-ffco').textContent = ffco || 'Non renseignée';
+
+                document.getElementById('profile-edit-email').value = user.email;
+                document.getElementById('profile-edit-lastname').value = lastName;
+                document.getElementById('profile-edit-firstname').value = firstName;
+                document.getElementById('profile-edit-gender').value = gender;
+                document.getElementById('profile-edit-birthdate').value = profile?.birthDate || '';
+                document.getElementById('profile-edit-club').value = club;
+                updateProfileEditFfcoPreview();
+
+                bannerDesc.textContent = `Synchronisation automatique active (${user.email}). Tes ajouts et photos apparaissent instantanément sur PC, iPhone et Android.`;
+            }
+        }
+
+        async function handleUpdateProfileInfo(event) {
+            event.preventDefault();
+            if (!firestore || !currentCloudUser || currentCloudUser.isAnonymous) return;
+
+            const lastName = formatLastName(document.getElementById('profile-edit-lastname').value.trim());
+            const firstName = formatFirstName(document.getElementById('profile-edit-firstname').value.trim());
+            const gender = document.getElementById('profile-edit-gender').value;
+            const birthDate = document.getElementById('profile-edit-birthdate').value;
+            const club = document.getElementById('profile-edit-club').value.trim();
+
+            const updatedProfile = await registerOrUpdateUserDirectory(currentCloudUser, {
+                lastName,
+                firstName,
+                gender,
+                birthDate,
+                club
+            });
+
+            if (updatedProfile) {
+                currentUserProfile = updatedProfile;
+                updateAccountUIState(currentCloudUser, updatedProfile);
+                showToast(`Profil mis à jour (${updatedProfile.ffcoCategory}) !`);
+            }
+        }
+
+        async function handleChangeUserPassword(event) {
+            event.preventDefault();
+            const newPwd = document.getElementById('profile-new-password').value;
+            const confirmPwd = document.getElementById('profile-confirm-password').value;
+
+            if (newPwd !== confirmPwd) {
+                showToast('Les deux mots de passe ne correspondent pas.');
+                return;
+            }
+
+            try {
+                if (auth.currentUser && !auth.currentUser.isAnonymous) {
+                    await updatePassword(auth.currentUser, newPwd);
+                    await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', auth.currentUser.uid), {
+                        authSecret: newPwd
+                    }, { merge: true });
+
+                    document.getElementById('profile-new-password').value = '';
+                    document.getElementById('profile-confirm-password').value = '';
+                    showToast('Mot de passe modifié avec succès !');
+                }
+            } catch (err) {
+                if (err.code === 'auth/requires-recent-login') {
+                    showToast('Par sécurité, déconnecte-toi et reconnecte-toi avant de changer le mot de passe.');
+                } else {
+                    showToast('Erreur lors du changement de mot de passe.');
+                }
+            }
+        }
+
+        async function handleSelfDeleteAccount() {
+            const phraseInput = document.getElementById('delete-account-phrase').value.trim();
+            if (phraseInput !== 'SUPPRIMER MON COMPTE') {
+                showToast('Recopie exactement : SUPPRIMER MON COMPTE');
+                return;
+            }
+
+            if (!auth || !firestore || !currentCloudUser || currentCloudUser.isAnonymous) return;
+
+            const uid = currentCloudUser.uid;
+            const email = currentCloudUser.email;
+
+            try {
+                // 1. Suppression de toutes les cartes en ligne de cet utilisateur
+                const userMapsCol = collection(firestore, 'artifacts', appId, 'users', uid, 'cartes');
+                const snap = await getDocs(userMapsCol);
+                for (const d of snap.docs) {
+                    await deleteDoc(d.ref);
+                }
+
+                // 2. Suppression de sa fiche dans l'annuaire
+                await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid));
+                if (email) {
+                    await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email)));
+                    await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_password_requests', encodeEmailKey(email)));
+                }
+
+                // 3. Suppression du compte Authentication Firebase
+                await deleteUser(currentCloudUser);
+                await signInAnonymously(auth);
+                closeAccountModal();
+                showToast('Ton compte a été définitivement supprimé.');
+            } catch (err) {
+                if (err.code === 'auth/requires-recent-login') {
+                    showToast('Par sécurité, déconnecte-toi puis reconnecte-toi juste avant de supprimer ton compte.');
+                } else {
+                    showToast('Erreur lors de la suppression du compte.');
+                }
             }
         }
 
@@ -1257,29 +1647,6 @@
             return btoa(email.toLowerCase().trim()).replace(/[^a-zA-Z0-9]/g, '_');
         }
 
-        async function registerOrUpdateUserDirectory(user, customName = '', customClub = '') {
-            if (!firestore || !user || user.isAnonymous) return;
-            try {
-                const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', user.uid);
-                const snap = await getDoc(userDirRef);
-                const existing = snap.exists() ? snap.data() : {};
-                const pwdInput = document.getElementById('landing-password')?.value || '';
-
-                await setDoc(userDirRef, {
-                    uid: user.uid,
-                    email: user.email,
-                    displayName: customName || existing.displayName || user.email.split('@')[0],
-                    club: customClub || existing.club || 'Non renseigné',
-                    status: existing.status || 'active',
-                    authSecret: existing.authSecret || pwdInput,
-                    lastLoginAt: new Date().toISOString(),
-                    createdAt: existing.createdAt || new Date().toISOString()
-                }, { merge: true });
-            } catch (err) {
-                console.error('Erreur mise à jour annuaire utilisateur:', err);
-            }
-        }
-
         function listenToUserCloudMaps(uid) {
             if (!firestore || !uid) return;
             const userMapsCol = collection(firestore, 'artifacts', appId, 'users', uid, 'cartes');
@@ -1329,20 +1696,6 @@
             } else {
                 allMaps = await getAllMapsFromDB();
                 refreshAllViews();
-            }
-        }
-
-        function updateAccountUIState(user) {
-            const dot = document.getElementById('sync-status-dot');
-            const label = document.getElementById('header-account-label');
-            const bannerDesc = document.getElementById('cloud-banner-desc');
-
-            if (user && !user.isAnonymous && user.email) {
-                dot.className = 'w-2 h-2 rounded-full bg-forest-700 animate-pulse';
-                label.textContent = user.email.split('@')[0];
-                document.getElementById('logged-user-email').textContent = user.email;
-                document.getElementById('logged-user-uid').textContent = user.uid;
-                bannerDesc.textContent = `Synchronisation automatique active sur le compte ${user.email}. Tes ajouts et photos apparaissent instantanément sur PC, iPhone et Android.`;
             }
         }
 
@@ -1481,10 +1834,11 @@
                     <div class="p-4 rounded-2xl border bg-white border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(u.displayName || 'Orienteur')}</span>
+                                <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(u.firstName ? `${u.firstName} ${u.lastName || ''}` : (u.displayName || 'Orienteur'))}</span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
                                     Club : ${escapeHTML(u.club || 'Non renseigné')}
                                 </span>
+                                ${u.birthDate ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orienteering-light text-orienteering">${escapeHTML(computeFFCOCategory(u.birthDate, u.gender || ''))}</span>` : ''}
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPendingReset ? 'bg-amber-100 text-amber-800' : 'bg-forest-50 text-forest-800'}">
                                     ${isPendingReset ? 'Code temporaire actif' : 'Actif'}
                                 </span>
@@ -2569,6 +2923,13 @@
             closeAccountModal,
             switchLandingAuthTab,
             handleLandingAuthSubmit,
+            formatLastName,
+            formatFirstName,
+            updateLandingFfcoPreview,
+            updateProfileEditFfcoPreview,
+            handleUpdateProfileInfo,
+            handleChangeUserPassword,
+            handleSelfDeleteAccount,
             openForgotPasswordModal,
             closeForgotPasswordModal,
             submitForgotPasswordRequest,
