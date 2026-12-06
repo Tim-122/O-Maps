@@ -22,7 +22,7 @@
                     <path d="M 98,42 C 111,42 117,61 131,72 C 144,82 152,99 161,116 C 170,132 162,149 144,154 C 127,159 114,168 94,168 C 74,168 61,157 44,150 C 28,143 26,124 37,109 C 47,94 54,76 69,67 C 82,58 86,42 98,42 Z"/>
                     <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
                     <path d="M 96,66 C 104,66 108,78 117,86 C 125,94 130,106 135,117 C 140,127 134,136 123,139 C 112,142 104,146 92,146 C 80,146 72,139 63,134 C 54,129 53,119 60,110 C 67,101 72,89 81,83 C 89,78 90,66 96,66 Z"/>
-                    <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                    <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C75,102 79,94 86,90 C91,86 91,78 95,78 Z"/>
                     <path d="M 94,91 C 99,91 103,99 108,105 C 112,111 111,119 104,121 C 97,123 90,124 84,121 C 78,118 78,110 83,104 C 87,98 90,91 94,91 Z"/>
                     <path d="M 43,149 C 49,141 60,142 66,147"/>
                     <path d="M 65,86 C 72,82 81,85 84,91"/>
@@ -176,7 +176,7 @@
                             <path d="M 98,42 C 111,42 117,61 131,72 C 144,82 152,99 161,116 C 170,132 162,149 144,154 C 127,159 114,168 94,168 C 74,168 61,157 44,150 C 28,143 26,124 37,109 C 47,94 54,76 69,67 C 82,58 86,42 98,42 Z"/>
                             <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
                             <path d="M 96,66 C 104,66 108,78 117,86 C 125,94 130,106 135,117 C 140,127 134,136 123,139 C 112,142 104,146 92,146 C 80,146 72,139 63,134 C 54,129 53,119 60,110 C 67,101 72,89 81,83 C 89,78 90,66 96,66 Z"/>
-                            <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                            <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C75,102 79,94 86,90 C91,86 91,78 95,78 Z"/>
                             <path d="M 94,91 C 99,91 103,99 108,105 C 112,111 111,119 104,121 C 97,123 90,124 84,121 C 78,118 78,110 83,104 C 87,98 90,91 94,91 Z"/>
                         </g>
                     </svg>
@@ -272,12 +272,7 @@
             </div>
         </div>
 
-        <div class="text-center pt-4">
-            <button type="button" onclick="openAdminGateModal()"
-                class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition">
-                Administration des comptes
-            </button>
-        </div>
+        <div class="h-2"></div>
     </div>
 
     <!-- =====================================================================
@@ -335,7 +330,15 @@
             </div>
 
             <!-- Pied du menu latéral : Profil rapide & Gestion du compte -->
-            <div class="p-4 border-t border-slate-100 space-y-2.5 pb-8 lg:pb-4">
+            <div class="p-4 border-t border-slate-100 space-y-2.5 pb-16 lg:pb-14">
+                <button type="button" id="sidebar-admin-btn" onclick="closeMobileSidebar(); openAdminPanel();"
+                    class="hidden w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-brand-500"></i>
+                        <span>Administration</span>
+                    </span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
                 <div class="flex items-center gap-2">
                     <div id="sidebar-club-box" class="hidden flex-1 px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 flex items-center gap-2 min-w-0">
                         <i data-lucide="flag" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
@@ -427,11 +430,6 @@
                                 <option value="controls_desc">Nb de postes</option>
                             </select>
                         </div>
-                    </div>
-
-                    <!-- Compteur résultats -->
-                    <div class="flex items-center justify-between px-1">
-                        <span id="list-count-label" class="text-xs font-bold text-slate-500">0 carte enregistrée</span>
                     </div>
 
                     <!-- Grille des cartes -->
@@ -747,7 +745,7 @@
                 </div>
             </div>
 
-            <div class="px-5 py-3.5 border-t border-slate-100 flex gap-2 bg-slate-50">
+            <div class="px-5 pt-3.5 pb-16 sm:pb-5 border-t border-slate-100 flex gap-2 bg-slate-50">
                 <button type="button" onclick="deleteCurrentDetailMap()" class="px-4 py-2.5 rounded-xl font-bold text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
                     Supprimer
                 </button>
@@ -905,27 +903,8 @@
     </div>
 
     <!-- =====================================================================
-         MODALES & CONSOLE ADMINISTRATEUR (GESTION DES COMPTES UNIQUEMENT)
+         CONSOLE ADMINISTRATEUR (LIÉE AU COMPTE TIMEO.BILARDU@GMAIL.COM)
          ===================================================================== -->
-    <div id="modal-admin-gate" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Accès Administrateur</h3>
-                <button type="button" onclick="closeAdminGateModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-500">Saisis le code PIN maître pour gérer les comptes.</p>
-            <input type="password" id="admin-pin-input" placeholder="Code PIN"
-                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold text-center outline-none focus:border-forest-800">
-            <button type="button" onclick="verifyAdminPin()"
-                class="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white transition">
-                Entrer dans la console
-            </button>
-        </div>
-    </div>
-
-    <!-- Console Administration Plein Écran -->
     <div id="admin-panel" class="hidden fixed inset-0 z-50 bg-slate-50 flex flex-col">
         <header class="bg-slate-900 text-white px-4 pb-3.5 safe-top-header">
             <div class="max-w-4xl mx-auto flex items-center justify-between">
@@ -937,41 +916,72 @@
                     </div>
                 </div>
                 <button type="button" onclick="closeAdminPanel()"
-                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition">
-                    Quitter
+                    class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                    Fermer
                 </button>
             </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
-            <!-- Demandes de réinitialisation de mot de passe -->
-            <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Demandes de mot de passe oublié</h3>
-                    <span id="admin-requests-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">0</span>
+        <div class="flex-1 overflow-y-auto p-4">
+            <div class="max-w-4xl mx-auto space-y-5">
+                <!-- Demandes de réinitialisation de mot de passe -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Demandes de mot de passe oublié</h3>
+                        <span id="admin-requests-count" class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">0</span>
+                    </div>
+                    <div id="admin-reset-requests-list" class="space-y-2 text-xs"></div>
                 </div>
-                <div id="admin-reset-requests-list" class="space-y-2 text-xs text-slate-500">
-                    Aucune demande en attente.
-                </div>
-            </div>
 
-            <!-- Annuaire des comptes inscrits -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Comptes orienteurs inscrits</h3>
-                    <span id="admin-users-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800">0</span>
+                <!-- Liste des utilisateurs inscrits -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Comptes inscrits</h3>
+                        <span id="admin-users-count" class="px-2 py-0.5 rounded-lg bg-forest-50 text-forest-800 text-xs font-extrabold">0</span>
+                    </div>
+                    <div id="admin-users-list" class="divide-y divide-slate-100"></div>
                 </div>
-                <div id="admin-users-list" class="divide-y divide-slate-100"></div>
             </div>
         </div>
     </div>
 
-    <!-- Lightbox Photo -->
-    <div id="lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-        <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20">
-            <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
-        <img id="lightbox-img" src="" alt="Carte agrandie" class="max-w-full max-h-[90vh] rounded-xl object-contain">
+    <!-- Lightbox Photo Zoomable & Téléchargeable -->
+    <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col select-none">
+        <!-- Barre d'outils supérieure -->
+        <div class="flex items-center justify-between px-4 pb-3 safe-top-header bg-black/60 backdrop-blur-xs z-20">
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustLightboxZoom(-0.5)" aria-label="Dézoomer"
+                    class="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 transition">
+                    <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                </button>
+                <span id="lightbox-zoom-label" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs font-mono font-bold min-w-[3.5rem] text-center">100%</span>
+                <button type="button" onclick="adjustLightboxZoom(0.5)" aria-label="Zoomer"
+                    class="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 transition">
+                    <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="resetLightboxZoom()"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white hover:bg-white/20 text-xs font-bold transition">
+                    Réinitialiser
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="downloadLightboxPhoto()"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Télécharger</span>
+                </button>
+                <button type="button" onclick="closeLightbox()" aria-label="Fermer"
+                    class="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Zone d'affichage de l'image avec zoom & déplacement -->
+        <div id="lightbox-stage" class="flex-1 overflow-hidden flex items-center justify-center relative touch-none cursor-grab active:cursor-grabbing">
+            <img id="lightbox-img" src="" alt="Carte agrandie" draggable="false"
+                class="max-w-full max-h-full object-contain transition-transform duration-75 ease-out origin-center">
+        </div>
     </div>
 
     <!-- Toast Notification -->
@@ -1021,7 +1031,7 @@
             ? JSON.parse(__firebase_config)
             : DEFAULT_FIREBASE_CONFIG;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'omaps-default-app';
-        const ADMIN_MASTER_PIN = '120207';
+        const ADMIN_EMAIL = 'timeo.bilardu@gmail.com';
         const DRAFT_STORAGE_KEY = 'omaps_active_form_draft_v1';
 
         let app = null;
@@ -1086,7 +1096,6 @@
                 };
                 localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
             } catch (e) {
-                // Si le quota localStorage est atteint avec plusieurs photos, on sauvegarde uniquement les champs texte
                 try {
                     const lightDraft = {
                         isOpen: true,
@@ -1223,7 +1232,6 @@
             }
 
             onAuthStateChanged(auth, async (user) => {
-                // Évite un basculement prématuré vers l'écran de connexion avant la restauration du cache iOS
                 if (!user && !authInitialResolved) {
                     authInitialResolved = true;
                 } else {
@@ -1314,6 +1322,11 @@
             }
         }
 
+        function isCurrentUserAdmin() {
+            const email = (currentCloudUser?.email || '').trim().toLowerCase();
+            return Boolean(currentCloudUser && !currentCloudUser.isAnonymous && email === ADMIN_EMAIL);
+        }
+
         function updateAccountUIState() {
             const p = currentUserProfile || {};
             const firstName = p.firstName || (currentCloudUser?.email || 'Orienteur').split('@')[0];
@@ -1325,6 +1338,11 @@
             const sidebarClubBox = document.getElementById('sidebar-club-box');
             const sidebarClubEl = document.getElementById('sidebar-club-label');
             const sidebarFfcoEl = document.getElementById('sidebar-ffco-badge');
+            const sidebarAdminBtn = document.getElementById('sidebar-admin-btn');
+
+            if (sidebarAdminBtn) {
+                sidebarAdminBtn.classList.toggle('hidden', !isCurrentUserAdmin());
+            }
 
             if (sidebarUserEl) sidebarUserEl.textContent = fullName;
             if (sidebarClubBox && sidebarClubEl) {
@@ -1447,7 +1465,6 @@
             legacyCloudMaps = [];
             rootCloudMaps = [];
 
-            // 1. Chemin principal actuel
             const mapsCol = collection(firestore, 'artifacts', appId, 'users', uid, 'cartes');
             unsubscribeUserMaps = onSnapshot(mapsCol, (snapshot) => {
                 const list = [];
@@ -1460,7 +1477,6 @@
                 console.error('Erreur synchronisation temps réel:', error);
             });
 
-            // 2. Récupération automatique d'éventuelles cartes sous l'ancien identifiant 'default-app-id'
             if (appId !== 'default-app-id') {
                 const legacyCol = collection(firestore, 'artifacts', 'default-app-id', 'users', uid, 'cartes');
                 unsubscribeLegacyMaps = onSnapshot(legacyCol, (snapshot) => {
@@ -1473,7 +1489,6 @@
                 }, () => {});
             }
 
-            // 3. Récupération automatique d'éventuelles cartes à la racine users/{uid}/cartes
             const rootCol = collection(firestore, 'users', uid, 'cartes');
             unsubscribeRootUsersMaps = onSnapshot(rootCol, (snapshot) => {
                 const list = [];
@@ -1640,24 +1655,13 @@
         }
 
         /* ==========================================================================
-           4. CONSOLE ADMINISTRATION (EXCLUSIVEMENT GESTION DES COMPTES, SANS CARTES)
+           4. CONSOLE ADMINISTRATION (ACCESSIBLE UNIQUEMENT VIA TIMEO.BILARDU@GMAIL.COM)
            ========================================================================== */
-        function openAdminGateModal() {
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('modal-admin-gate').classList.remove('hidden');
-        }
-
-        function closeAdminGateModal() {
-            document.getElementById('modal-admin-gate').classList.add('hidden');
-        }
-
-        function verifyAdminPin() {
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin !== ADMIN_MASTER_PIN) {
-                showToast('Code PIN administrateur incorrect');
+        function openAdminPanel() {
+            if (!isCurrentUserAdmin()) {
+                showToast('Accès réservé au compte administrateur');
                 return;
             }
-            closeAdminGateModal();
             document.getElementById('admin-panel').classList.remove('hidden');
             subscribeAdminData();
         }
@@ -1669,7 +1673,7 @@
         }
 
         function subscribeAdminData() {
-            if (!firestore) return;
+            if (!firestore || !isCurrentUserAdmin()) return;
 
             const usersCol = collection(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users');
             unsubscribeAdminUsers = onSnapshot(usersCol, (snap) => {
@@ -1742,7 +1746,7 @@
         }
 
         async function adminResetUserPassword(uid, email, requestId) {
-            if (!firestore) return;
+            if (!firestore || !isCurrentUserAdmin()) return;
             const randomTemp = 'OMAPS-' + Math.random().toString(36).substring(2, 8).toUpperCase();
             if (uid) {
                 await updateDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid), {
@@ -1757,7 +1761,7 @@
         }
 
         async function adminDeleteUserAccount(uid) {
-            if (!firestore || !uid) return;
+            if (!firestore || !uid || !isCurrentUserAdmin()) return;
             await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid));
             showToast('Compte supprimé de l\'annuaire');
         }
@@ -1968,7 +1972,6 @@
         }
 
         async function compressImageToDataURL(file, maxDim = 960, quality = 0.68) {
-            // Utilisation prioritaire de createImageBitmap avec redimensionnement natif pour éviter tout dépassement mémoire sur iPhone
             if (typeof createImageBitmap === 'function') {
                 try {
                     const probeBitmap = await createImageBitmap(file);
@@ -2004,9 +2007,7 @@
                     canvas.width = 0;
                     canvas.height = 0;
                     return dataUrl;
-                } catch (_) {
-                    // Repli sur ObjectURL léger si createImageBitmap avec options n'est pas supporté
-                }
+                } catch (_) {}
             }
 
             return new Promise((resolve, reject) => {
@@ -2251,15 +2252,28 @@
 
             const photosGrid = document.getElementById('detail-photos-grid');
             if (m.photos && m.photos.length) {
-                photosGrid.innerHTML = m.photos.map((src) => `
-                    <img src="${src}" onclick="openLightbox('${src}')"
-                        class="w-full h-36 object-cover rounded-xl border border-slate-200 cursor-zoom-in">
+                photosGrid.innerHTML = m.photos.map((src, idx) => `
+                    <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img src="${src}" onclick="openLightbox('${src}', ${idx})"
+                            class="w-full h-36 object-cover cursor-zoom-in">
+                        <div class="absolute bottom-1.5 right-1.5 flex items-center gap-1">
+                            <button type="button" onclick="openLightbox('${src}', ${idx})" title="Zoomer"
+                                class="p-1.5 rounded-lg bg-slate-900/80 text-white hover:bg-slate-900 transition">
+                                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="downloadMapPhoto('${src}', ${idx})" title="Télécharger l'image"
+                                class="p-1.5 rounded-lg bg-brand-500/95 text-white hover:bg-brand-600 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
                 `).join('');
             } else {
                 photosGrid.innerHTML = '<p class="col-span-2 text-xs text-slate-400">Aucune photo ajoutée.</p>';
             }
 
             document.getElementById('modal-detail').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function closeDetailModal() {
@@ -2382,7 +2396,6 @@
             document.getElementById('stat-year-controls').textContent = yearControls;
             document.getElementById('stat-total-countries').textContent = Object.keys(countriesCount).length;
 
-            // Graphique Formats
             const ctxFmt = document.getElementById('chart-formats');
             if (chartFormatsInstance) chartFormatsInstance.destroy();
             chartFormatsInstance = new Chart(ctxFmt, {
@@ -2398,7 +2411,6 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
             });
 
-            // Graphique Niveaux
             const ctxLvl = document.getElementById('chart-levels');
             if (chartLevelsInstance) chartLevelsInstance.destroy();
             chartLevelsInstance = new Chart(ctxLvl, {
@@ -2420,7 +2432,6 @@
                 }
             });
 
-            // Listes Pays & Départements
             const renderBarList = (elId, obj) => {
                 const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
                 const el = document.getElementById(elId);
@@ -2440,13 +2451,115 @@
             renderBarList('stats-departments-list', deptCount);
         }
 
-        function openLightbox(src) {
-            document.getElementById('lightbox-img').src = src;
+        let lightboxScale = 1;
+        let lightboxPanX = 0;
+        let lightboxPanY = 0;
+        let lightboxIsDragging = false;
+        let lightboxStartX = 0;
+        let lightboxStartY = 0;
+        let lightboxPhotoIndex = 0;
+
+        function applyLightboxTransform() {
+            const img = document.getElementById('lightbox-img');
+            const label = document.getElementById('lightbox-zoom-label');
+            if (img) {
+                img.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxScale})`;
+            }
+            if (label) {
+                label.textContent = `${Math.round(lightboxScale * 100)}%`;
+            }
+        }
+
+        function adjustLightboxZoom(delta) {
+            lightboxScale = Math.min(5, Math.max(1, Number((lightboxScale + delta).toFixed(2))));
+            if (lightboxScale === 1) {
+                lightboxPanX = 0;
+                lightboxPanY = 0;
+            }
+            applyLightboxTransform();
+        }
+
+        function resetLightboxZoom() {
+            lightboxScale = 1;
+            lightboxPanX = 0;
+            lightboxPanY = 0;
+            applyLightboxTransform();
+        }
+
+        function openLightbox(src, index = 0) {
+            lightboxPhotoIndex = index;
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            resetLightboxZoom();
             document.getElementById('lightbox').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function closeLightbox() {
             document.getElementById('lightbox').classList.add('hidden');
+            resetLightboxZoom();
+        }
+
+        function downloadMapPhoto(src, index = 0) {
+            const m = allMaps.find((item) => item.id === currentDetailMapId);
+            const baseName = (m?.mapName || m?.raceName || 'carte-co')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
+            const filename = `${baseName || 'carte-co'}-${index + 1}.jpg`;
+
+            const link = document.createElement('a');
+            link.href = src;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Téléchargement de la carte lancé');
+        }
+
+        function downloadLightboxPhoto() {
+            const img = document.getElementById('lightbox-img');
+            if (img && img.src) {
+                downloadMapPhoto(img.src, lightboxPhotoIndex);
+            }
+        }
+
+        function initLightboxInteractions() {
+            const stage = document.getElementById('lightbox-stage');
+            if (!stage) return;
+
+            stage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                adjustLightboxZoom(e.deltaY < 0 ? 0.35 : -0.35);
+            }, { passive: false });
+
+            stage.addEventListener('dblclick', () => {
+                if (lightboxScale > 1) resetLightboxZoom();
+                else adjustLightboxZoom(1.5);
+            });
+
+            stage.addEventListener('pointerdown', (e) => {
+                if (lightboxScale <= 1) return;
+                lightboxIsDragging = true;
+                lightboxStartX = e.clientX - lightboxPanX;
+                lightboxStartY = e.clientY - lightboxPanY;
+                stage.setPointerCapture(e.pointerId);
+            });
+
+            stage.addEventListener('pointermove', (e) => {
+                if (!lightboxIsDragging) return;
+                lightboxPanX = e.clientX - lightboxStartX;
+                lightboxPanY = e.clientY - lightboxStartY;
+                applyLightboxTransform();
+            });
+
+            const endDrag = () => {
+                lightboxIsDragging = false;
+            };
+            stage.addEventListener('pointerup', endDrag);
+            stage.addEventListener('pointercancel', endDrag);
         }
 
         function showToast(msg) {
@@ -2469,6 +2582,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
+            initLightboxInteractions();
             await initCloudAuthSession();
 
             document.getElementById('search-input')?.addEventListener('input', renderCardsList);
@@ -2502,9 +2616,7 @@
             submitForgotPasswordRequest,
             submitForcedNewPassword,
             handleLogoutUser,
-            openAdminGateModal,
-            closeAdminGateModal,
-            verifyAdminPin,
+            openAdminPanel,
             closeAdminPanel,
             adminResetUserPassword,
             adminDeleteUserAccount,
@@ -2532,7 +2644,11 @@
             deleteCurrentDetailMap,
             setMapFormatFilter,
             openLightbox,
-            closeLightbox
+            closeLightbox,
+            adjustLightboxZoom,
+            resetLightboxZoom,
+            downloadMapPhoto,
+            downloadLightboxPhoto
         });
     </script>
 </body>
