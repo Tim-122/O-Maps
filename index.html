@@ -870,13 +870,13 @@
                 </button>
             </div>
             <p class="text-xs text-slate-500 leading-relaxed">
-                Indique ton adresse e-mail ci-dessous. Une demande sera transmise à l'administrateur pour générer un code temporaire.
+                Indique ton adresse e-mail ci-dessous pour recevoir immédiatement un lien sécurisé O-Maps afin de choisir un nouveau mot de passe.
             </p>
             <input type="email" id="forgot-pwd-email" placeholder="orienteur@exemple.fr"
                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-forest-800">
             <button type="button" onclick="submitForgotPasswordRequest()"
                 class="w-full py-2.5 rounded-xl font-bold text-xs bg-forest-800 hover:bg-forest-900 text-white transition">
-                Envoyer la demande à l'admin
+                Recevoir le lien par e-mail
             </button>
         </div>
     </div>
@@ -1005,6 +1005,7 @@
             signInWithCustomToken,
             onAuthStateChanged,
             updatePassword,
+            sendPasswordResetEmail,
             deleteUser,
             signOut
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1634,21 +1635,20 @@
 
         async function submitForgotPasswordRequest() {
             const email = document.getElementById('forgot-pwd-email').value.trim();
-            if (!email || !firestore) {
+            if (!email || !auth) {
                 showToast('Indique une adresse e-mail valide.');
                 return;
             }
             try {
-                const reqId = 'req_' + Date.now();
-                await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_reset_requests', reqId), {
-                    id: reqId,
-                    email,
-                    createdAt: new Date().toISOString()
-                });
+                auth.languageCode = 'fr';
+                await sendPasswordResetEmail(auth, email);
                 closeForgotPasswordModal();
-                showToast('Demande envoyée à l\'administrateur');
+                showToast('E-mail de réinitialisation O-Maps envoyé ! Vérifie ta boîte mail.');
             } catch (err) {
-                showToast('Impossible d\'envoyer la demande.');
+                let msg = 'Impossible d\'envoyer l\'e-mail de réinitialisation.';
+                if (err.code === 'auth/user-not-found') msg = 'Aucun compte trouvé avec cette adresse e-mail.';
+                else if (err.code === 'auth/invalid-email') msg = 'Adresse e-mail invalide.';
+                showToast(msg);
             }
         }
 
@@ -1763,109 +1763,120 @@
         }
 
         async function adminResetUserPassword(uid, email, requestId) {
-            if (!firestore || !isCurrentUserAdmin()) return;
-            const randomTemp = 'OMAPS-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-            if (uid) {
-                await updateDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid), {
-                    tempPassword: randomTemp,
-                    mustChangePassword: true
-                });
+            if (!auth || !email || !isCurrentUserAdmin()) return;
+            try {
+                auth.languageCode = 'fr';
+                await sendPasswordResetEmail(auth, email);
+                if (requestId && firestore) {
+                    await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_reset_requests', requestId));
+                }
+                showToast(`E-mail de réinitialisation O-Maps envoyé à ${email}`);
+            } catch (err) {
+                showToast(`Erreur lors de l'envoi de l'e-mail à ${email}`);
             }
-            if (requestId) {
-                await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_reset_requests', requestId));
-            }
-            showToast(`Code temporaire généré pour ${email} : ${randomTemp}`);
         }
 
         async function adminDeleteUserAccount(uid) {
             if (!firestore || !uid || !isCurrentUserAdmin()) return;
-            await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid));
-            showToast('Compte supprimé de l\'annuaire');
+            try {
+                await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid));
+                showToast('Profil utilisateur supprimé de la liste');
+            } catch (err) {
+                showToast('Erreur lors de la suppression du profil');
+            }
         }
 
         /* ==========================================================================
-           5. AUTOCOMPLÉTION COMMUNES DE FRANCE & CARTE INTERACTIVE
+           5. AUTOCOMPLÉTION COMMUNES (API GÉO) & GÉOLOCALISATION MINI-CARTE
            ========================================================================== */
-        let communeDebounceTimer = null;
+        let communeSearchTimer = null;
 
         function handleCommuneInput(e) {
-            const q = e.target.value.trim();
+            const query = (e.target.value || '').trim();
             const box = document.getElementById('commune-suggestions');
-            clearTimeout(communeDebounceTimer);
+            if (!box) return;
 
-            if (q.length < 3) {
+            clearTimeout(communeSearchTimer);
+            if (query.length < 2) {
                 box.classList.add('hidden');
                 return;
             }
 
-            communeDebounceTimer = setTimeout(async () => {
+            communeSearchTimer = setTimeout(async () => {
                 try {
-                    const isPostal = /^\d{3,5}$/.test(q);
+                    const isPostal = /^\d{2,5}$/.test(query);
                     const url = isPostal
-                        ? `https://geo.api.gouv.fr/communes?codePostal=${encodeURIComponent(q)}&fields=nom,code,codesPostaux,departement,centre&limit=8`
-                        : `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(q)}&fields=nom,code,codesPostaux,departement,centre&boost=population&limit=8`;
+                        ? `https://geo.api.gouv.fr/communes?codePostal=${encodeURIComponent(query)}&fields=nom,code,codesPostaux,departement,centre&limit=8`
+                        : `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(query)}&fields=nom,code,codesPostaux,departement,centre&boost=population&limit=8`;
                     const res = await fetch(url);
                     const data = await res.json();
-
                     if (!Array.isArray(data) || !data.length) {
                         box.classList.add('hidden');
                         return;
                     }
-
                     box.innerHTML = data.map((c) => {
                         const cp = (c.codesPostaux && c.codesPostaux[0]) || '';
-                        const deptCode = c.departement?.code || '';
-                        const deptNom = c.departement?.nom || '';
-                        const lat = c.centre?.coordinates?.[1] || 46.6;
-                        const lng = c.centre?.coordinates?.[0] || 2.4;
+                        const dept = c.departement ? `${c.departement.code} - ${c.departement.nom}` : '';
+                        const lat = c.centre?.coordinates?.[1] ?? '';
+                        const lng = c.centre?.coordinates?.[0] ?? '';
                         return `
                             <button type="button"
-                                onclick="selectCommuneFromList('${escapeHtml(c.nom)}', '${escapeHtml(deptCode + ' - ' + deptNom)}', ${lat}, ${lng})"
-                                class="w-full text-left px-3.5 py-2 hover:bg-forest-50 text-xs flex items-center justify-between">
-                                <span class="font-bold text-slate-800">${escapeHtml(c.nom)} <span class="text-slate-400 font-normal">(${cp})</span></span>
-                                <span class="text-[11px] text-slate-500">${escapeHtml(deptNom)}</span>
+                                onclick="selectCommuneFromList('${escapeHtml(c.nom)}', '${escapeHtml(dept)}', '${lat}', '${lng}')"
+                                class="w-full text-left px-3 py-2 hover:bg-forest-50 transition flex items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-slate-900">${escapeHtml(c.nom)} <span class="text-slate-400 font-normal">(${escapeHtml(cp)})</span></span>
+                                <span class="text-[11px] text-slate-500 truncate">${escapeHtml(dept)}</span>
                             </button>
                         `;
                     }).join('');
                     box.classList.remove('hidden');
-                } catch (err) {
+                } catch (_) {
                     box.classList.add('hidden');
                 }
-            }, 250);
+            }, 220);
         }
 
-        function selectCommuneFromList(nom, deptLabel, lat, lng) {
+        function selectCommuneFromList(nom, dept, lat, lng) {
             document.getElementById('field-commune').value = nom;
-            document.getElementById('field-department').value = deptLabel;
+            if (dept) document.getElementById('field-department').value = dept;
             document.getElementById('field-country').value = 'France';
             document.getElementById('commune-suggestions').classList.add('hidden');
-            setPickerCoordinates(lat, lng, 13);
-            document.getElementById('geocode-status').textContent = `Centré sur ${nom}`;
+
+            const numLat = parseFloat(lat);
+            const numLng = parseFloat(lng);
+            if (!isNaN(numLat) && !isNaN(numLng)) {
+                setPickerCoordinates(numLat, numLng, 13);
+                const status = document.getElementById('geocode-status');
+                if (status) status.textContent = 'Position centrée sur la commune';
+            }
             persistFormDraft();
         }
 
         async function refineLocationSearch() {
-            const queryText = document.getElementById('field-refine-query').value.trim();
-            const commune = document.getElementById('field-commune').value.trim();
-            const searchStr = [queryText, commune, 'France'].filter(Boolean).join(', ');
-            if (!searchStr) return;
+            const refineInput = document.getElementById('field-refine-query')?.value.trim() || '';
+            const commune = document.getElementById('field-commune')?.value.trim() || '';
+            const country = document.getElementById('field-country')?.value.trim() || 'France';
+            const fullQuery = [refineInput, commune, country].filter(Boolean).join(', ');
+            const status = document.getElementById('geocode-status');
 
-            const statusEl = document.getElementById('geocode-status');
-            statusEl.textContent = 'Recherche...';
+            if (!fullQuery) {
+                showToast('Saisis un lieu ou une commune à rechercher');
+                return;
+            }
+            if (status) status.textContent = 'Recherche...';
 
             try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(searchStr)}`);
-                const data = await res.json();
-                if (data && data.length > 0) {
-                    const lat = parseFloat(data[0].lat);
-                    const lng = parseFloat(data[0].lon);
-                    setPickerCoordinates(lat, lng, 15);
-                    statusEl.textContent = 'Position affinée';
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fullQuery)}`);
+                const results = await res.json();
+                if (Array.isArray(results) && results.length > 0) {
+                    const lat = parseFloat(results[0].lat);
+                    const lng = parseFloat(results[0].lon);
+                    setPickerCoordinates(lat, lng, 14);
+                    if (status) status.textContent = 'Lieu trouvé';
                 } else {
-                    statusEl.textContent = 'Lieu introuvable';
+                    if (status) status.textContent = 'Aucun résultat précis';
                 }
-            } catch (err) {
-                statusEl.textContent = 'Erreur recherche';
+            } catch (_) {
+                if (status) status.textContent = 'Erreur de recherche';
             }
         }
 
