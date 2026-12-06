@@ -232,11 +232,14 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="font-extrabold text-base tracking-tight text-slate-900">O-Maps</span>
                             <span id="header-ffco-badge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-forest-50 text-forest-800 border border-forest-200">H21</span>
+                            <span id="header-club-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand-50 text-brand-700 border border-brand-200 truncate max-w-[140px] sm:max-w-[200px]">
+                                <i data-lucide="flag" class="w-3 h-3 shrink-0 text-brand-500"></i>
+                                <span id="header-club-label" class="truncate">Club</span>
+                            </span>
                         </div>
-                        <p id="header-club-label" class="text-[11px] font-medium text-slate-500 truncate">Club non renseigné</p>
                     </div>
                 </div>
 
@@ -360,10 +363,18 @@
             <section id="view-stats" class="hidden max-w-5xl mx-auto px-4 pt-5 space-y-5">
                 <!-- Carte Profil Orienteur -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Profil Orienteur</p>
-                        <h2 id="stats-profile-fullname" class="text-base font-extrabold text-slate-900">Orienteur</h2>
-                        <p id="stats-profile-club" class="text-xs font-medium text-slate-500">Club non renseigné</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-brand-50 border border-brand-200 text-brand-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="flag" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Profil Orienteur</p>
+                            <h2 id="stats-profile-fullname" class="text-base font-extrabold text-slate-900">Orienteur</h2>
+                            <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-xs font-extrabold">
+                                <i data-lucide="shield" class="w-3 h-3 text-brand-500"></i>
+                                <span id="stats-profile-club">Club non renseigné</span>
+                            </div>
+                        </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="stats-profile-ffco" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-forest-50 text-forest-800 border border-forest-200">Catégorie FFCO : —</span>
@@ -898,10 +909,16 @@
         let currentCloudUser = null;
         let currentUserProfile = null;
         let unsubscribeUserMaps = null;
+        let unsubscribeLegacyMaps = null;
+        let unsubscribeRootUsersMaps = null;
         let unsubscribeAdminUsers = null;
         let unsubscribeAdminRequests = null;
         let landingMode = 'login';
         let currentDetailMapId = null;
+
+        let primaryCloudMaps = [];
+        let legacyCloudMaps = [];
+        let rootCloudMaps = [];
 
         try {
             app = initializeApp(firebaseConfig);
@@ -1001,30 +1018,38 @@
                     unsubscribeUserMaps();
                     unsubscribeUserMaps = null;
                 }
+                if (unsubscribeLegacyMaps) {
+                    unsubscribeLegacyMaps();
+                    unsubscribeLegacyMaps = null;
+                }
+                if (unsubscribeRootUsersMaps) {
+                    unsubscribeRootUsersMaps();
+                    unsubscribeRootUsersMaps = null;
+                }
 
                 if (user && !user.isAnonymous && user.email) {
                     const profileData = await registerOrUpdateUserDirectory(user);
                     currentUserProfile = profileData;
-
-                    // Vérifier si l'utilisateur a un mot de passe temporaire attribué par l'admin
-                    if (profileData && profileData.mustChangePassword) {
-                        document.getElementById('modal-force-password').classList.remove('hidden');
-                    }
-
                     document.getElementById('auth-screen').classList.add('hidden');
                     document.getElementById('user-app-shell').classList.remove('hidden');
                     updateAccountUIState();
                     subscribeToUserMaps(user.uid);
+                    if (profileData && profileData.mustChangePassword) {
+                        document.getElementById('modal-force-password').classList.remove('hidden');
+                    }
                 } else {
                     currentUserProfile = null;
                     allMaps = [];
+                    primaryCloudMaps = [];
+                    legacyCloudMaps = [];
+                    rootCloudMaps = [];
                     document.getElementById('user-app-shell').classList.add('hidden');
                     document.getElementById('auth-screen').classList.remove('hidden');
-                    if (!user) {
+                    if (!user && auth) {
                         try {
                             await signInAnonymously(auth);
-                        } catch (err) {
-                            console.warn('Session anonyme non active:', err);
+                        } catch (e) {
+                            console.warn('Session anonyme non activée:', e);
                         }
                     }
                 }
@@ -1046,7 +1071,7 @@
                 const birthDate = extraFields.birthDate !== undefined ? extraFields.birthDate : (existing.birthDate || '');
                 const club = extraFields.club !== undefined ? extraFields.club : (existing.club || '');
 
-                const payload = {
+                const profile = {
                     uid: user.uid,
                     email: user.email,
                     lastName,
@@ -1054,22 +1079,20 @@
                     gender,
                     birthDate,
                     club,
-                    mustChangePassword: extraFields.mustChangePassword !== undefined ? extraFields.mustChangePassword : Boolean(existing.mustChangePassword),
-                    tempPassword: extraFields.tempPassword !== undefined ? extraFields.tempPassword : (existing.tempPassword || ''),
-                    updatedAt: new Date().toISOString(),
-                    createdAt: existing.createdAt || new Date().toISOString()
+                    mustChangePassword: existing.mustChangePassword || false,
+                    tempPassword: existing.tempPassword || '',
+                    updatedAt: new Date().toISOString()
                 };
 
-                // Si connexion via mot de passe temporaire attribué par l'admin
-                if (existing.tempPassword && pwdInput && pwdInput === existing.tempPassword) {
-                    payload.mustChangePassword = true;
+                if (pwdInput && existing.tempPassword && pwdInput === existing.tempPassword) {
+                    profile.mustChangePassword = true;
                 }
 
-                await setDoc(userDirRef, payload, { merge: true });
-                return payload;
+                await setDoc(userDirRef, profile, { merge: true });
+                return profile;
             } catch (err) {
-                console.error('Erreur profil utilisateur:', err);
-                return null;
+                console.error('Erreur annuaire utilisateur:', err);
+                return extraFields;
             }
         }
 
@@ -1077,15 +1100,23 @@
             const p = currentUserProfile || {};
             const firstName = p.firstName || (currentCloudUser?.email || 'Orienteur').split('@')[0];
             const fullName = [firstName, p.lastName].filter(Boolean).join(' ') || firstName;
-            const club = p.club || 'Club non renseigné';
+            const club = (p.club || '').trim();
             const ffco = computeFFCOCategory(p.birthDate, p.gender);
 
             const headerFirstEl = document.getElementById('header-user-firstname');
+            const headerClubPill = document.getElementById('header-club-pill');
             const headerClubEl = document.getElementById('header-club-label');
             const headerFfcoEl = document.getElementById('header-ffco-badge');
 
             if (headerFirstEl) headerFirstEl.textContent = firstName;
-            if (headerClubEl) headerClubEl.textContent = club;
+            if (headerClubPill && headerClubEl) {
+                if (club) {
+                    headerClubEl.textContent = club;
+                    headerClubPill.classList.remove('hidden');
+                } else {
+                    headerClubPill.classList.add('hidden');
+                }
+            }
             if (headerFfcoEl) {
                 if (ffco !== '—') {
                     headerFfcoEl.textContent = ffco;
@@ -1099,8 +1130,9 @@
             const statsClubEl = document.getElementById('stats-profile-club');
             const statsFfcoEl = document.getElementById('stats-profile-ffco');
             if (statsFullEl) statsFullEl.textContent = fullName;
-            if (statsClubEl) statsClubEl.textContent = club;
+            if (statsClubEl) statsClubEl.textContent = club || 'Club non renseigné';
             if (statsFfcoEl) statsFfcoEl.textContent = `Catégorie FFCO : ${ffco}`;
+            lucide.createIcons();
         }
 
         function switchLandingTab(mode) {
@@ -1133,6 +1165,12 @@
             const errBox = document.getElementById('landing-auth-error');
             errBox.classList.add('hidden');
 
+            if (!auth) {
+                errBox.textContent = 'Service de connexion non initialisé.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
             const email = document.getElementById('landing-email').value.trim();
             const password = document.getElementById('landing-password').value;
 
@@ -1145,29 +1183,30 @@
                     const club = document.getElementById('landing-club').value.trim();
 
                     if (!lastName || !firstName || !gender || !birthDate) {
-                        errBox.textContent = 'Merci de renseigner ton NOM, Prénom(s), Sexe et Date de naissance.';
+                        errBox.textContent = 'Merci de renseigner ton NOM, Prénom, Sexe et Date de naissance.';
                         errBox.classList.remove('hidden');
                         return;
                     }
 
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    await registerOrUpdateUserDirectory(cred.user, {
+                    currentUserProfile = await registerOrUpdateUserDirectory(cred.user, {
                         lastName,
                         firstName,
                         gender,
                         birthDate,
-                        club,
-                        mustChangePassword: false
+                        club
                     });
-                    showToast('Bienvenue sur O-Maps !');
+                    updateAccountUIState();
+                    showToast('Compte créé avec succès !');
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
+                    showToast('Connexion réussie');
                 }
             } catch (err) {
                 let msg = 'Identifiants incorrects ou erreur de connexion.';
-                if (err.code === 'auth/email-already-in-use') msg = 'Cette adresse e-mail possède déjà un compte.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Cette adresse e-mail est déjà utilisée.';
                 else if (err.code === 'auth/weak-password') msg = 'Le mot de passe doit contenir au moins 6 caractères.';
-                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
                     msg = 'Adresse e-mail ou mot de passe incorrect.';
                 }
                 errBox.textContent = msg;
@@ -1175,19 +1214,57 @@
             }
         }
 
+        function mergeAndRefreshUserMaps() {
+            const mergedById = new Map();
+            [...rootCloudMaps, ...legacyCloudMaps, ...primaryCloudMaps].forEach((m) => {
+                if (m && m.id) mergedById.set(m.id, m);
+            });
+            allMaps = Array.from(mergedById.values());
+            refreshAllViews();
+        }
+
         function subscribeToUserMaps(uid) {
             if (!firestore) return;
+            primaryCloudMaps = [];
+            legacyCloudMaps = [];
+            rootCloudMaps = [];
+
+            // 1. Chemin principal actuel
             const mapsCol = collection(firestore, 'artifacts', appId, 'users', uid, 'cartes');
             unsubscribeUserMaps = onSnapshot(mapsCol, (snapshot) => {
-                const cloudMaps = [];
+                const list = [];
                 snapshot.forEach((docSnap) => {
-                    cloudMaps.push({ id: docSnap.id, ...docSnap.data() });
+                    list.push({ id: docSnap.id, ...docSnap.data() });
                 });
-                allMaps = cloudMaps;
-                refreshAllViews();
+                primaryCloudMaps = list;
+                mergeAndRefreshUserMaps();
             }, (error) => {
                 console.error('Erreur synchronisation temps réel:', error);
             });
+
+            // 2. Récupération automatique d'éventuelles cartes sous l'ancien identifiant 'default-app-id'
+            if (appId !== 'default-app-id') {
+                const legacyCol = collection(firestore, 'artifacts', 'default-app-id', 'users', uid, 'cartes');
+                unsubscribeLegacyMaps = onSnapshot(legacyCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach((docSnap) => {
+                        list.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    legacyCloudMaps = list;
+                    mergeAndRefreshUserMaps();
+                }, () => {});
+            }
+
+            // 3. Récupération automatique d'éventuelles cartes à la racine users/{uid}/cartes
+            const rootCol = collection(firestore, 'users', uid, 'cartes');
+            unsubscribeRootUsersMaps = onSnapshot(rootCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                rootCloudMaps = list;
+                mergeAndRefreshUserMaps();
+            }, () => {});
         }
 
         async function saveMapUnified(mapObj) {
@@ -1195,14 +1272,22 @@
                 showToast('Connecte-toi à ton compte pour enregistrer en ligne.');
                 return;
             }
-            const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', mapObj.id);
-            await setDoc(docRef, mapObj);
+            try {
+                const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', mapObj.id);
+                await setDoc(docRef, mapObj);
+            } catch (err) {
+                console.error('Erreur sauvegarde Firestore:', err);
+                showToast('Erreur de sauvegarde (vérifie le poids des photos ou la connexion).');
+                throw err;
+            }
         }
 
         async function deleteMapUnified(id) {
             if (!firestore || !currentCloudUser || currentCloudUser.isAnonymous) return;
-            const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', id);
-            await deleteDoc(docRef);
+            const uid = currentCloudUser.uid;
+            await deleteDoc(doc(firestore, 'artifacts', appId, 'users', uid, 'cartes', id)).catch(() => {});
+            await deleteDoc(doc(firestore, 'artifacts', 'default-app-id', 'users', uid, 'cartes', id)).catch(() => {});
+            await deleteDoc(doc(firestore, 'users', uid, 'cartes', id)).catch(() => {});
         }
 
         async function handleLogoutUser() {
