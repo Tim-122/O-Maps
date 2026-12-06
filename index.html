@@ -143,6 +143,13 @@
         .safe-bottom {
             padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
+        /* Empêche tout bandeau flottant d'hébergeur (ex. Netlify) de masquer les boutons du bas */
+        iframe[src*="netlify"],
+        #netlify-identity-widget,
+        [data-netlify-deploy-id] {
+            display: none !important;
+            pointer-events: none !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -311,19 +318,19 @@
                         <span id="header-user-firstname" class="text-xs font-bold text-slate-800 max-w-[110px] truncate">Orienteur</span>
                         <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-500"></i>
                     </button>
-
-                    <!-- Bouton Nouvelle Carte bien en évidence -->
+                    <!-- Bouton Nouvelle Carte -->
                     <button type="button" onclick="openMapModal()"
-                        class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-brand-500/25 transition">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Ajouter une carte</span>
+                        class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Nouvelle carte</span>
+                        <span class="sm:hidden">Nouvelle</span>
                     </button>
                 </div>
             </div>
         </header>
 
         <!-- Contenu Principal -->
-        <main class="flex-1 pb-24">
+        <main class="flex-1 pb-32">
             <!-- VUE 1 : LISTE DES CARTES -->
             <section id="view-list" class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
                 <!-- Barre de recherche et filtres -->
@@ -489,7 +496,7 @@
         </main>
 
         <!-- Barre de navigation inférieure fixe -->
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
+        <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-6 pt-1 safe-bottom">
             <div class="max-w-md mx-auto grid grid-cols-3 h-14">
                 <button type="button" onclick="switchTab('list')" id="nav-list"
                     class="flex flex-col items-center justify-center gap-0.5 text-forest-800 font-bold text-[11px]">
@@ -522,7 +529,7 @@
                 </button>
             </div>
 
-            <form id="map-form" onsubmit="handleSaveMap(event)" class="p-5 overflow-y-auto space-y-4">
+            <form id="map-form" onsubmit="handleSaveMap(event)" class="p-5 pb-16 sm:pb-6 overflow-y-auto space-y-4">
                 <input type="hidden" id="edit-map-id">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
