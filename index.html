@@ -329,9 +329,12 @@
 
             <!-- Pied du menu latéral : Profil rapide & Gestion du compte -->
             <div class="p-4 border-t border-slate-100 space-y-2.5 pb-8 lg:pb-4">
-                <div id="sidebar-club-box" class="hidden px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 flex items-center gap-2">
-                    <i data-lucide="flag" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
-                    <span id="sidebar-club-label" class="text-xs font-extrabold text-brand-700 truncate">Club</span>
+                <div class="flex items-center gap-2">
+                    <div id="sidebar-club-box" class="hidden flex-1 px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 flex items-center gap-2 min-w-0">
+                        <i data-lucide="flag" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
+                        <span id="sidebar-club-label" class="text-xs font-extrabold text-brand-700 truncate">Club</span>
+                    </div>
+                    <span id="sidebar-ffco-badge" class="hidden px-2.5 py-2 rounded-xl text-xs font-extrabold bg-forest-50 text-forest-800 border border-forest-200 shrink-0">H21</span>
                 </div>
                 <button type="button" onclick="closeMobileSidebar(); openAccountModal();"
                     class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-bold text-slate-800 transition">
@@ -347,61 +350,43 @@
             </div>
         </aside>
 
-        <!-- Colonne principale (décalée de w-64 sur ordinateur) -->
+        <!-- Colonne principale (décalée de w-64 sur ordinateur, sans barre d'en-tête) -->
         <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
-            <!-- En-tête supérieur compact et fluide sur mobile -->
-            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-3 sm:px-5 py-2.5">
-                <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-                    <!-- Gauche : Bouton Logo (ouvre le menu sur mobile) + Club -->
-                    <div class="flex items-center gap-2 min-w-0">
-                        <button type="button" onclick="toggleMobileSidebar()" aria-label="Ouvrir le menu"
-                            class="lg:hidden flex items-center gap-2 p-1 pr-2 rounded-xl hover:bg-slate-100 active:scale-95 transition shrink-0">
-                            <div class="relative w-8 h-8 rounded-xl overflow-hidden shadow-xs flex items-center justify-center" style="background-color: #EA5810;">
-                                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                                    <rect width="200" height="200" fill="#EA5810"/>
-                                    <g fill="none" stroke="#FBF1DC" stroke-width="6.5" stroke-linecap="round">
-                                        <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
-                                        <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
-                                        <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
-                                    </g>
-                                </svg>
-                            </div>
-                            <i data-lucide="menu" class="w-4 h-4 text-slate-600"></i>
-                        </button>
-
-                        <span id="header-club-pill" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-extrabold bg-brand-50 text-brand-700 border border-brand-200 truncate max-w-[115px] sm:max-w-[200px]">
-                            <i data-lucide="flag" class="w-3 h-3 shrink-0 text-brand-500"></i>
-                            <span id="header-club-label" class="truncate">Club</span>
-                        </span>
-
-                        <span id="header-ffco-badge" class="hidden px-2 py-1 rounded-lg text-[10px] font-extrabold bg-forest-50 text-forest-800 border border-forest-200 shrink-0">H21</span>
+            <!-- Bouton logo mobile uniquement (permet d'ouvrir le menu latéral sur téléphone) -->
+            <div class="lg:hidden sticky top-0 z-30 px-3 pt-2.5 pb-1 pointer-events-none">
+                <button type="button" onclick="toggleMobileSidebar()" aria-label="Ouvrir le menu"
+                    class="pointer-events-auto inline-flex items-center gap-2 p-1.5 pr-3 rounded-2xl bg-white/95 backdrop-blur border border-slate-200/90 shadow-sm active:scale-95 transition">
+                    <div class="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center" style="background-color: #EA5810;">
+                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="200" height="200" fill="#EA5810"/>
+                            <g fill="none" stroke="#FBF1DC" stroke-width="6.5" stroke-linecap="round">
+                                <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
+                                <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
+                                <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                            </g>
+                        </svg>
                     </div>
-
-                    <!-- Droite : Prénom + Nouvelle carte -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <button type="button" onclick="openAccountModal()"
-                            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition">
-                            <span class="relative flex h-2 w-2 shrink-0">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                            <span id="header-user-firstname" class="text-xs font-bold text-slate-800 max-w-[82px] sm:max-w-[130px] truncate">Orienteur</span>
-                        </button>
-
-                        <button type="button" onclick="openMapModal()"
-                            class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shadow-xs transition">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">Nouvelle carte</span>
-                            <span class="sm:hidden">Nouvelle</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+                    <i data-lucide="menu" class="w-4 h-4 text-slate-700"></i>
+                </button>
+            </div>
 
             <!-- Contenu Principal -->
             <main class="flex-1 pb-24">
                 <!-- VUE 1 : LISTE DES CARTES -->
-                <section id="view-list" class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+                <section id="view-list" class="max-w-5xl mx-auto px-4 pt-3 lg:pt-6 space-y-4">
+                    <!-- En-tête de section unique : Titre + Bouton Ajouter une carte -->
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Mes Cartes</h1>
+                            <p id="list-count-label" class="text-xs font-semibold text-slate-500">0 carte enregistrée</p>
+                        </div>
+                        <button type="button" onclick="openMapModal()"
+                            class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shadow-sm transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Ajouter une carte</span>
+                        </button>
+                    </div>
+
                     <!-- Barre de recherche et filtres -->
                     <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
                         <div class="relative">
@@ -1329,24 +1314,12 @@
             const club = (p.club || '').trim();
             const ffco = computeFFCOCategory(p.birthDate, p.gender);
 
-            const headerFirstEl = document.getElementById('header-user-firstname');
-            const headerClubPill = document.getElementById('header-club-pill');
-            const headerClubEl = document.getElementById('header-club-label');
-            const headerFfcoEl = document.getElementById('header-ffco-badge');
             const sidebarUserEl = document.getElementById('sidebar-user-name');
             const sidebarClubBox = document.getElementById('sidebar-club-box');
             const sidebarClubEl = document.getElementById('sidebar-club-label');
+            const sidebarFfcoEl = document.getElementById('sidebar-ffco-badge');
 
-            if (headerFirstEl) headerFirstEl.textContent = firstName;
             if (sidebarUserEl) sidebarUserEl.textContent = fullName;
-            if (headerClubPill && headerClubEl) {
-                if (club) {
-                    headerClubEl.textContent = club;
-                    headerClubPill.classList.remove('hidden');
-                } else {
-                    headerClubPill.classList.add('hidden');
-                }
-            }
             if (sidebarClubBox && sidebarClubEl) {
                 if (club) {
                     sidebarClubEl.textContent = club;
@@ -1355,12 +1328,12 @@
                     sidebarClubBox.classList.add('hidden');
                 }
             }
-            if (headerFfcoEl) {
+            if (sidebarFfcoEl) {
                 if (ffco !== '—') {
-                    headerFfcoEl.textContent = ffco;
-                    headerFfcoEl.classList.remove('hidden');
+                    sidebarFfcoEl.textContent = ffco;
+                    sidebarFfcoEl.classList.remove('hidden');
                 } else {
-                    headerFfcoEl.classList.add('hidden');
+                    sidebarFfcoEl.classList.add('hidden');
                 }
             }
 
