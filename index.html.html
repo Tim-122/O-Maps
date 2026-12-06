@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="O-Maps">
+    <title>O-Maps — Gestionnaire de Cartes CO</title>
+
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        forest: {
+                            50: '#f2f7f4',
+                            100: '#dfece4',
+                            600: '#1b5e3c',
+                            700: '#14492e',
+                            800: '#0f3823',
+                            900: '#092416',
+                        },
+                        orienteering: {
+                            DEFAULT: '#EA5810',
+                            hover: '#C9480A',
+                            light: '#FFF1E8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Leaflet CSS & JS (Carte Interactive) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <!-- Chart.js (Statistiques) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 5.5rem;
+        }
+        /* Hauteurs explicites garanties pour les cartes Leaflet */
+        #world-map {
+            height: calc(100vh - 8.5rem);
+            min-height: 440px;
+            width: 100%;
+            z-index: 10;
+            background-color: #e2e8f0;
+        }
+        #picker-map {
+            height: 210px;
+            width: 100%;
+            z-index: 10;
+            background-color: #e2e8f0;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0.75rem); }
+        .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-orienteering selection:text-white">
+
+    <!-- ==================== ÉCRAN DE CONNEXION / CRÉATION DE COMPTE OBLIGATOIRE ==================== -->
+    <div id="auth-screen" class="min-h-screen bg-slate-50 flex flex-col justify-between p-4 sm:p-6">
+        <div class="max-w-md w-full mx-auto my-auto space-y-6">
+            <!-- Logo & Titre -->
+            <div class="text-center space-y-2.5">
+                <div class="w-16 h-16 rounded-2xl bg-[#EA5810] shadow-lg shadow-[#EA5810]/25 mx-auto flex items-center justify-center overflow-hidden">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <rect width="200" height="200" fill="#EA5810"/>
+                        <g fill="none" stroke="#FBF1DC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 98,30 C 118,30 124,52 138,62 C 154,73 166,78 164,98 C 162,114 176,126 172,144 C 168,162 146,162 128,165 C 110,168 96,174 78,168 C 60,162 34,158 28,140 C 22,122 40,108 46,92 C 52,76 62,64 76,52 C 86,42 86,30 98,30 Z"/>
+                            <path d="M 99,43 C 115,43 120,61 132,70 C 145,79 154,84 152,100 C 150,113 161,123 158,137 C 155,151 138,151 123,154 C 108,156 96,160 81,155 C 66,150 46,147 41,133 C 36,119 51,107 56,94 C 61,81 70,71 81,61 C 90,53 89,43 99,43 Z"/>
+                            <path d="M 100,56 C 112,56 116,70 126,78 C 136,85 142,90 140,102 C 139,112 147,120 144,131 C 141,141 129,141 117,143 C 105,145 95,147 83,143 C 71,139 57,136 53,125 C 49,114 61,105 66,95 C 71,85 78,77 86,69 C 93,62 92,56 100,56 Z"/>
+                            <path d="M 100,69 C 109,69 112,80 120,86 C 127,91 131,96 129,105 C 128,112 134,118 131,125 C 128,132 119,131 110,132 C 101,133 93,135 84,131 C 75,127 67,125 65,117 C 63,109 72,103 76,95 C 80,87 86,81 92,75 C 96,71 95,69 100,69 Z"/>
+                            <path d="M 100,82 C 106,82 109,90 114,94 C 119,98 121,102 119,108 C 117,114 114,119 106,120 C 98,121 89,122 83,118 C 77,114 78,107 83,101 C 88,95 94,82 100,82 Z"/>
+                            <path d="M 100,94 C 104,94 108,101 107,106 C 106,110 99,111 94,110 C 89,109 89,104 93,100 C 96,97 97,94 100,94 Z"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">O-Maps</h1>
+                    <p class="text-xs text-slate-500 font-medium">Archive & Cartographie de Course d'Orientation</p>
+                </div>
+            </div>
+
+            <!-- Carte d'authentification moderne -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-200/60 border border-slate-200/80 space-y-5">
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+                    <button type="button" id="landing-tab-login" onclick="switchLandingAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                        Se connecter
+                    </button>
+                    <button type="button" id="landing-tab-register" onclick="switchLandingAuthTab('register')" class="py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 transition">
+                        Créer un compte
+                    </button>
+                </div>
+
+                <form id="landing-auth-form" onsubmit="handleLandingAuthSubmit(event)" class="space-y-3.5">
+                    <div id="landing-name-group" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom *</label>
+                            <input type="text" id="landing-display-name" placeholder="Ex: Camille Martin"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Club CO</label>
+                            <input type="text" id="landing-club-name" placeholder="Ex: SudRaid"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Adresse e-mail *</label>
+                        <input type="email" id="landing-email" required placeholder="orienteur@exemple.fr"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-700">Mot de passe (ou code temporaire) *</label>
+                            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-semibold text-orienteering hover:underline">
+                                Mot de passe oublié ?
+                            </button>
+                        </div>
+                        <input type="password" id="landing-password" required minlength="6" placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none transition">
+                    </div>
+
+                    <p id="landing-auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-200"></p>
+
+                    <button type="submit" id="landing-submit-btn" class="w-full py-3 rounded-xl font-bold text-sm bg-forest-800 hover:bg-forest-900 text-white shadow-lg shadow-forest-900/15 transition">
+                        Accéder à mes cartes
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Synchro PC • iPhone • Android</span>
+                    <button type="button" onclick="openAdminGateModal()" class="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-forest-800 transition">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Espace Administrateur</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 mt-6">
+            Mot de passe oublié ? Utilise le lien ci-dessus pour envoyer une demande à l'administrateur.
+        </p>
+    </div>
+
+    <!-- ==================== MODALE DEMANDE MOT DE PASSE OUBLIÉ ==================== -->
+    <div id="modal-forgot-password" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-orienteering-light text-orienteering flex items-center justify-center shrink-0">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Mot de passe oublié</h3>
+                        <p class="text-xs text-slate-500">Envoyer une demande à l'administrateur</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeForgotPasswordModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitForgotPasswordRequest(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Ton adresse e-mail de compte *</label>
+                    <input type="email" id="forgot-email-input" required placeholder="orienteur@exemple.fr"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    L'administrateur recevra ta demande sur son espace et pourra générer un mot de passe temporaire aléatoire pour ton compte.
+                </p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeForgotPasswordModal()" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-700">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-forest-800 hover:bg-forest-900 text-white transition">
+                        Envoyer la demande
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE CHANGEMENT OBLIGATOIRE DE MOT DE PASSE ==================== -->
+    <div id="modal-force-password" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Définir ton nouveau mot de passe</h3>
+                    <p class="text-xs text-slate-500">Ton mot de passe a été réinitialisé par l'administrateur.</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitForcedNewPassword(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nouveau mot de passe personnel *</label>
+                    <input type="password" id="forced-new-pwd" required minlength="6" placeholder="Minimum 6 caractères"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Confirmer le mot de passe *</label>
+                    <input type="password" id="forced-confirm-pwd" required minlength="6" placeholder="Répète le mot de passe"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                </div>
+                <p id="forced-pwd-error" class="hidden text-xs font-semibold text-red-600"></p>
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm bg-forest-800 hover:bg-forest-900 text-white transition">
+                    Enregistrer mon nouveau mot de passe
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION UTILISATEUR (MASQUÉE TANT QUE NON CONNECTÉ) ==================== -->
+    <div id="user-app-shell" class="hidden">
+
+    <!-- ==================== HEADER MODERNE ÉPURÉ ==================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 text-slate-900 pt-safe">
+        <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <!-- Logo Courbes de niveau O-Maps -->
+                <div class="w-9 h-9 rounded-xl bg-[#EA5810] shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <rect width="200" height="200" fill="#EA5810"/>
+                        <g fill="none" stroke="#FBF1DC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 98,30 C 118,30 124,52 138,62 C 154,73 166,78 164,98 C 162,114 176,126 172,144 C 168,162 146,162 128,165 C 110,168 96,174 78,168 C 60,162 34,158 28,140 C 22,122 40,108 46,92 C 52,76 62,64 76,52 C 86,42 86,30 98,30 Z"/>
+                            <path d="M 99,45 C 115,45 120,62 132,71 C 145,80 154,85 152,101 C 150,114 161,124 158,138 C 155,151 138,151 123,154 C 108,156 96,160 81,155 C 66,150 46,147 41,133 C 36,119 51,107 56,94 C 61,81 70,71 81,61 C 90,53 89,45 99,45 Z"/>
+                            <path d="M 100,61 C 111,61 115,74 124,81 C 133,88 139,93 137,104 C 136,113 143,120 140,130 C 137,139 126,139 115,141 C 104,143 94,145 83,141 C 72,137 59,134 55,124 C 51,114 62,105 67,96 C 72,87 79,79 86,72 C 93,65 92,61 100,61 Z"/>
+                            <path d="M 100,77 C 107,77 110,86 116,91 C 122,96 125,101 123,108 C 121,115 117,121 108,122 C 99,123 89,124 82,119 C 75,114 76,106 82,99 C 88,92 94,77 100,77 Z"/>
+                            <path d="M 100,93 C 104,93 108,100 107,105 C 106,109 99,110 94,109 C 89,108 89,103 93,99 C 96,96 97,93 100,93 Z"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight leading-none text-slate-900">O-Maps</h1>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5" id="header-subtitle">Chargement...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openAccountModal()" id="btn-header-account" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition" title="Mon compte">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-forest-700 animate-pulse"></span>
+                    <span id="header-account-label" class="max-w-[110px] truncate">Mon compte</span>
+                </button>
+                <button type="button" onclick="openHelpModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Installer sur iPhone / Android">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openMapModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-forest-800 hover:bg-forest-900 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Ajouter une carte</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VUE 1 : LISTE DES CARTES ==================== -->
+    <main id="view-list" class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+        <!-- Barre de recherche et tri -->
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher une course, carte, forêt, pays..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-700/20 focus:border-forest-700 transition">
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-56">
+                        <select id="sort-select" class="w-full appearance-none pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:border-forest-700">
+                            <option value="loc-asc">Tri : Localisation (Pays / Dépt)</option>
+                            <option value="date-desc">Tri : Plus récentes</option>
+                            <option value="date-asc">Tri : Plus anciennes</option>
+                            <option value="postes-desc">Tri : Plus de postes</option>
+                            <option value="name-asc">Tri : Nom (A → Z)</option>
+                        </select>
+                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres rapides cumulables -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <select id="filter-format" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-transparent focus:border-forest-700 focus:bg-white outline-none">
+                    <option value="">Tous formats</option>
+                    <option value="Sprint">Sprint</option>
+                    <option value="MD">Moyenne Distance (MD)</option>
+                    <option value="LD">Longue Distance (LD)</option>
+                    <option value="Relais">Relais</option>
+                    <option value="Autre">Autre</option>
+                </select>
+
+                <select id="filter-level" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-transparent focus:border-forest-700 focus:bg-white outline-none">
+                    <option value="">Tous niveaux</option>
+                    <option value="Départemental">Départemental</option>
+                    <option value="Régional">Régional</option>
+                    <option value="National">National</option>
+                    <option value="International">International</option>
+                </select>
+
+                <select id="filter-country" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-transparent focus:border-forest-700 focus:bg-white outline-none">
+                    <option value="">Tous pays</option>
+                </select>
+
+                <button type="button" id="btn-reset-filters" onclick="resetFilters()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-orienteering-light text-orienteering hover:bg-orange-200 transition shrink-0">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+
+        <!-- Grille des cartes -->
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- État vide -->
+        <div id="empty-state" class="hidden bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-sm my-6">
+            <div class="w-16 h-16 bg-forest-50 text-forest-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="map" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Aucune carte trouvée</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Commence à archiver tes cartes de course d'orientation ou modifie tes filtres de recherche.</p>
+            <button type="button" onclick="openMapModal()" class="mt-5 inline-flex items-center gap-2 bg-orienteering hover:bg-orienteering-hover text-white font-semibold px-5 py-2.5 rounded-xl shadow transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Ajouter ma première carte
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== VUE 2 : CARTE INTERACTIVE ==================== -->
+    <section id="view-map" class="hidden relative">
+        <!-- Barre flottante filtre carte -->
+        <div class="bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0">Afficher :</span>
+                <button type="button" onclick="setMapFormatFilter('')" data-map-fmt="" class="map-fmt-btn px-3 py-1 rounded-full text-xs font-bold bg-forest-800 text-white shrink-0">Toutes</button>
+                <button type="button" onclick="setMapFormatFilter('Sprint')" data-map-fmt="Sprint" class="map-fmt-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Sprint</button>
+                <button type="button" onclick="setMapFormatFilter('MD')" data-map-fmt="MD" class="map-fmt-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">MD</button>
+                <button type="button" onclick="setMapFormatFilter('LD')" data-map-fmt="LD" class="map-fmt-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">LD</button>
+                <button type="button" onclick="setMapFormatFilter('Relais')" data-map-fmt="Relais" class="map-fmt-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">Relais</button>
+            </div>
+            <button type="button" onclick="fitWorldMapBounds()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Recentrer</span>
+            </button>
+        </div>
+
+        <div id="world-map"></div>
+
+        <!-- Légende flottante -->
+        <div class="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200 text-xs space-y-1.5">
+            <div class="font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orienteering"></i>
+                <span id="map-counter-badge">0 cartes géolocalisées</span>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Sprint</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>MD</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>LD</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Relais</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== VUE 3 : STATISTIQUES ==================== -->
+    <section id="view-stats" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-4">
+        <!-- Bannière Synchronisation Cloud -->
+        <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-4 h-4 text-forest-800"></i>
+                    Synchronisation Multi-Appareils Active
+                </h3>
+                <p id="cloud-banner-desc" class="text-xs text-slate-500 leading-relaxed">
+                    Tes cartes et photos sont synchronisées en temps réel sur Windows, iPhone et Android.
+                </p>
+            </div>
+            <button type="button" onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0 transition">
+                Gérer mon compte
+            </button>
+        </div>
+
+        <!-- Compteurs principaux -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500">Postes en <span id="stat-current-year">2026</span></span>
+                <div id="stat-postes-year" class="text-2xl font-extrabold text-orienteering mt-1">0</div>
+                <p id="stat-courses-year" class="text-[11px] text-slate-400 mt-0.5">0 course cette année</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500">Postes depuis le début</span>
+                <div id="stat-postes-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                <p id="stat-avg-postes" class="text-[11px] text-slate-400 mt-0.5">Moy. 0 postes / course</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500">Cartes archivées</span>
+                <div id="stat-total-maps" class="text-2xl font-extrabold text-forest-800 mt-1">0</div>
+                <p id="stat-total-photos" class="text-[11px] text-slate-400 mt-0.5">0 photo stockée</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500">Pays explorés</span>
+                <div id="stat-countries-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                <p id="stat-depts-count" class="text-[11px] text-slate-400 mt-0.5">0 département</p>
+            </div>
+        </div>
+
+        <!-- Graphiques Formats & Niveaux -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-sm text-slate-800">Courses par format</h3>
+                <div class="h-52 relative">
+                    <canvas id="chart-formats"></canvas>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-sm text-slate-800">Courses par niveau</h3>
+                <div class="h-52 relative">
+                    <canvas id="chart-levels"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Répartition Pays & Départements -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-sm text-slate-800">Courses par pays</h3>
+                <div id="stats-countries-list" class="space-y-2.5"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-sm text-slate-800">Top départements / régions</h3>
+                <div id="stats-depts-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- Sauvegarde manuelle JSON -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="font-bold text-sm text-slate-800">Sauvegarde locale (JSON)</h3>
+                <p class="text-xs text-slate-500">Exporte ou importe une copie de secours de toutes tes cartes.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Exporter</span>
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Importer</span>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BARRE DE NAVIGATION INFÉRIEURE ==================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-safe">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-around">
+            <button type="button" id="nav-list" onclick="switchTab('list')" class="flex flex-col items-center justify-center gap-1 text-forest-800 font-bold text-xs py-1.5 px-3 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                <span>Cartes</span>
+            </button>
+
+            <button type="button" id="nav-map" onclick="switchTab('map')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-xs py-1.5 px-3 rounded-xl hover:text-forest-800 transition">
+                <i data-lucide="map" class="w-5 h-5"></i>
+                <span>Carte Monde</span>
+            </button>
+
+            <button type="button" onclick="openMapModal()" class="flex items-center justify-center w-12 h-12 -mt-6 rounded-2xl bg-orienteering hover:bg-orienteering-hover text-white shadow-lg shadow-orienteering/30 transition" title="Ajouter une carte">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+
+            <button type="button" id="nav-stats" onclick="switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-xs py-1.5 px-3 rounded-xl hover:text-forest-800 transition">
+                <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                <span>Statistiques</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALE AJOUT / ÉDITION DE CARTE ==================== -->
+    <div id="modal-form" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h2 id="modal-form-title" class="font-extrabold text-lg text-slate-900">Nouvelle carte de CO</h2>
+                <button type="button" onclick="closeMapModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="map-form" onsubmit="handleSaveMap(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="field-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nom de la course *</label>
+                        <input type="text" id="field-race-name" required placeholder="Ex: Nationale Sud-Est"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nom de la carte *</label>
+                        <input type="text" id="field-map-name" required placeholder="Ex: Forêt de Fontainebleau"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Date de la course *</label>
+                        <input type="date" id="field-date" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Format *</label>
+                        <select id="field-format" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                            <option value="Sprint">Sprint</option>
+                            <option value="MD">Moyenne Distance (MD)</option>
+                            <option value="LD">Longue Distance (LD)</option>
+                            <option value="Relais">Relais</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Niveau *</label>
+                        <select id="field-level" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                            <option value="Départemental">Départemental</option>
+                            <option value="Régional">Régional</option>
+                            <option value="National">National</option>
+                            <option value="International">International</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pays *</label>
+                        <input type="text" id="field-country" required value="France" placeholder="Ex: France"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Département / Région *</label>
+                        <input type="text" id="field-dept" required placeholder="Ex: 13 - Bouches-du-Rhône"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nombre de postes *</label>
+                        <input type="number" id="field-postes" required min="1" max="200" placeholder="Ex: 22"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-700 outline-none">
+                    </div>
+                </div>
+
+                <!-- Géolocalisation interactive par commune française -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-orienteering"></i>
+                            Localisation par commune & carte interactive
+                        </span>
+                        <span class="text-[11px] text-slate-500">Déplace le point ou clique sur la carte</span>
+                    </div>
+
+                    <!-- Recherche commune de France (autocomplétion >= 3 caractères) -->
+                    <div class="relative">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Commune de France ou Code postal (3 caractères min.)</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="field-commune" autocomplete="off" placeholder="Ex: Aix-en-Provence, Fontainebleau, 13100..."
+                                class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-forest-700 outline-none">
+                        </div>
+                        <div id="commune-suggestions" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+                    </div>
+
+                    <div id="picker-map" class="rounded-xl overflow-hidden border border-slate-200"></div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Latitude</label>
+                            <input type="number" step="any" id="field-lat" placeholder="43.5312"
+                                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Longitude</label>
+                            <input type="number" step="any" id="field-lng" placeholder="5.5784"
+                                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photos multiples -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700">Photos de la carte (recto, verso, tracé...)</label>
+                        <span id="photo-count-label" class="text-xs font-semibold text-slate-500">0 photo</span>
+                    </div>
+                    <label class="flex items-center justify-center gap-2 p-3.5 border-2 border-dashed border-slate-300 hover:border-forest-700 rounded-2xl bg-slate-50 hover:bg-forest-50/40 cursor-pointer transition text-xs font-semibold text-slate-600">
+                        <i data-lucide="camera" class="w-4 h-4 text-orienteering"></i>
+                        <span>Ajouter une ou plusieurs photos</span>
+                        <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <div id="photo-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+                </div>
+
+                <div class="pt-2 flex items-center gap-2.5">
+                    <button type="button" onclick="closeMapModal()" class="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl font-bold text-sm bg-orienteering hover:bg-orienteering-hover text-white shadow-lg shadow-orienteering/20 transition">
+                        Enregistrer la carte
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE DÉTAIL D'UNE CARTE ==================== -->
+    <div id="modal-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span id="detail-badge-format" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border">MD</span>
+                    <span id="detail-badge-level" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">National</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-edit-detail" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Modifier">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" id="btn-delete-detail" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600" title="Supprimer">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div>
+                    <p id="detail-date" class="text-xs font-medium text-slate-400 capitalize"></p>
+                    <h2 id="detail-map-name" class="text-xl font-extrabold text-slate-900 mt-0.5"></h2>
+                    <p id="detail-race-name" class="text-sm font-medium text-slate-600 mt-0.5"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Pays</span>
+                        <strong id="detail-country" class="text-slate-800 font-bold"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Département</span>
+                        <strong id="detail-dept" class="text-slate-800 font-bold"></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Postes</span>
+                        <strong id="detail-postes" class="text-orienteering font-extrabold"></strong>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Photos de la carte</h3>
+                    <div id="detail-photos-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VISIONNEUSE PHOTO PLEIN ÉCRAN ==================== -->
+    <div id="lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightbox-img" src="" alt="Agrandissement" class="max-w-full max-h-full rounded-xl shadow-2xl">
+    </div>
+
+    <!-- ==================== MODALE CONFIRMATION SUPPRESSION ==================== -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-extrabold text-base text-slate-900">Supprimer cette carte ?</h3>
+                <p class="text-xs text-slate-500 mt-1">Cette action retirera définitivement la carte et ses photos de ton archive.</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-700">Annuler</button>
+                <button type="button" id="btn-confirm-yes" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-red-600 text-white">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE INSTALLATION IPHONE / ANDROID ==================== -->
+    <div id="modal-help" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-orienteering"></i>
+                    PC Windows, iPhone & Android
+                </h3>
+                <button type="button" onclick="closeHelpModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <ol class="text-sm text-slate-600 space-y-2.5 list-decimal pl-5">
+                <li><strong>Sur iPhone (Safari) :</strong> Ouvre le lien de l'application, appuie sur <strong>Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong>.</li>
+                <li><strong>Sur Android (Chrome) :</strong> Appuie sur le menu <strong>⋮</strong> en haut à droite puis <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
+                <li><strong>Synchronisation automatique :</strong> Connecte-toi avec le même e-mail et mot de passe sur ton PC, ton iPhone et ton Android. Toutes tes cartes et photos se synchronisent instantanément en ligne.</li>
+            </ol>
+            <button type="button" onclick="closeHelpModal()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-forest-800 text-white">Compris</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE COMPTE UTILISATEUR & SYNCHRO CLOUD ==================== -->
+    <div id="modal-account" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-forest-50 text-forest-800 flex items-center justify-center">
+                        <i data-lucide="cloud" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-900 leading-tight">Compte & Synchro</h3>
+                        <p class="text-xs text-slate-500">PC Windows • iPhone • Android</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAccountModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Vue si utilisateur connecté avec E-mail -->
+            <div id="account-logged-in-view" class="hidden space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Synchronisation en ligne active</span>
+                    </div>
+                    <p class="text-xs text-emerald-700">Connecté en tant que : <strong id="logged-user-email"></strong></p>
+                    <p class="text-[11px] text-emerald-600 font-mono break-all">ID : <span id="logged-user-uid"></span></p>
+                </div>
+
+                <button type="button" onclick="syncLocalToCloudNow()" class="w-full py-2.5 rounded-xl font-semibold text-xs bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Importer mes cartes locales de cet appareil vers mon compte
+                </button>
+
+                <button type="button" onclick="handleLogoutUser()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-red-50 hover:bg-red-100 text-red-600 transition">
+                    Se déconnecter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- Fin #user-app-shell -->
+
+    <!-- ==================== MODALE ACCÈS ADMINISTRATION (SÉPARÉE DES COMPTES USERS) ==================== -->
+    <div id="modal-admin-gate" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-slate-900">
+                    <div class="p-2 rounded-xl bg-forest-900 text-white">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base leading-tight">Espace Administrateur</h3>
+                        <p class="text-[11px] text-slate-500">Gestion exclusive des comptes membres</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminGateModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="unlockAdminConsole(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Code maître Administrateur</label>
+                    <input type="password" id="admin-pin-input" required placeholder="Code PIN Administrateur"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-forest-800 outline-none">
+                </div>
+                <p id="admin-pin-error" class="hidden text-xs font-semibold text-red-600">Code administrateur incorrect.</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm bg-forest-900 hover:bg-forest-800 text-white transition">
+                    Accéder à l'administration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONSOLE DE GESTION DES COMPTES (ADMIN UNIQUEMENT) ==================== -->
+    <div id="modal-admin-panel" class="fixed inset-0 z-50 hidden bg-slate-50 flex flex-col overflow-hidden">
+        <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+            <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-forest-900 text-white flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-base text-slate-900 leading-tight">Administration des Comptes</h2>
+                        <p class="text-xs text-slate-500">Gestion des accès & réinitialisation par code aléatoire (aucun accès aux cartes)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminPanel()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Quitter Admin</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-4xl mx-auto space-y-5">
+                <!-- Compteurs globaux plateforme -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase">Comptes inscrits</span>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-0.5" id="admin-stat-users">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase">Comptes Actifs</span>
+                        <div class="text-2xl font-extrabold text-forest-800 mt-0.5" id="admin-stat-active">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase">Demandes MDP</span>
+                        <div class="text-2xl font-extrabold text-orienteering mt-0.5" id="admin-stat-pending">0</div>
+                    </div>
+                </div>
+
+                <!-- Demandes de réinitialisation de mot de passe envoyées par les utilisateurs -->
+                <div id="admin-requests-section" class="hidden bg-orange-50/80 border border-orange-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-orienteering flex items-center gap-1.5">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                            <span>Demandes de mot de passe oublié</span>
+                        </h3>
+                        <span id="admin-requests-badge" class="px-2 py-0.5 rounded-full bg-orienteering text-white text-[10px] font-bold">0</span>
+                    </div>
+                    <div id="admin-requests-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Encart code aléatoire généré -->
+                <div id="admin-generated-code-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-4 h-4 text-orienteering"></i>
+                            Nouveau mot de passe temporaire généré
+                        </span>
+                        <button type="button" onclick="document.getElementById('admin-generated-code-box').classList.add('hidden')" class="text-xs text-amber-700 hover:underline">Fermer</button>
+                    </div>
+                    <p class="text-xs text-amber-800">
+                        Transmets ce code temporaire à <strong id="admin-reset-target-email"></strong>. Dès sa connexion, l'application lui imposera de choisir un nouveau mot de passe personnel :
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <code id="admin-temp-password-value" class="px-3.5 py-2 bg-white border border-amber-300 rounded-xl font-mono text-base font-extrabold text-slate-900 tracking-wider select-all"></code>
+                        <button type="button" onclick="copyTempPassword()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                            Copier le code
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Configuration Code Admin -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800">Code d'accès Administrateur</h4>
+                        <p class="text-[11px] text-slate-500">Modifier le code PIN maître de cette console</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="new-admin-pin" placeholder="Nouveau code PIN" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs w-36 outline-none">
+                        <button type="button" onclick="updateAdminPin()" class="px-3.5 py-1.5 rounded-xl bg-forest-900 text-white text-xs font-bold hover:bg-forest-800">
+                            Enregistrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste des utilisateurs inscrits -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Membres inscrits</h3>
+                        <span class="text-[11px] text-slate-400">Synchronisation temps réel</span>
+                    </div>
+                    <div id="admin-users-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Enregistré</span>
+    </div>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT + SYNCHRO CLOUD TEMPS RÉEL ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updatePassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            deleteDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* ==========================================================================
+           1. INITIALISATION CLOUD (FIREBASE) & BASE LOCALE (INDEXEDDB)
+           ========================================================================== */
+        // Pour publier l'app sur ton propre hébergement (Netlify / Vercel / GitHub Pages),
+        // colle simplement ta configuration Firebase gratuite ci-dessous :
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAhIp6eG9t2ShENLSWRkZsONgHHP_4QY50",
+            authDomain: "o-maps-ef378.firebaseapp.com",
+            projectId: "o-maps-ef378",
+            storageBucket: "o-maps-ef378.firebasestorage.app",
+            messagingSenderId: "76410134955",
+            appId: "1:76410134955:web:ff0576de46a98706d372ee",
+            measurementId: "G-GQQRRXTYBH"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omaps-production-app';
+        let firebaseApp = null;
+        let auth = null;
+        let firestore = null;
+        let currentCloudUser = null;
+        let unsubscribeUserMaps = null;
+        let unsubscribeAdminUsers = null;
+        let unsubscribeAdminRequests = null;
+        let landingAuthMode = 'login';
+        let adminPinCode = '120208082007';
+        let pendingTempPasswordLogin = null;
+        let communeSearchTimer = null;
+
+        try {
+            const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                ? JSON.parse(__firebase_config)
+                : (DEFAULT_FIREBASE_CONFIG.apiKey ? DEFAULT_FIREBASE_CONFIG : null);
+
+            if (rawConfig) {
+                firebaseApp = initializeApp(rawConfig);
+                auth = getAuth(firebaseApp);
+                firestore = getFirestore(firebaseApp);
+            }
+        } catch (err) {
+            console.warn('Mode local actif (configuration cloud absente):', err);
+        }
+
+        const DB_NAME = 'OMapsArchiveDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'cartes';
+        let db = null;
+        let allMaps = [];
+        let currentDraftPhotos = [];
+        let worldMapInstance = null;
+        let worldMarkersLayer = null;
+        let mapFormatFilter = '';
+        let pickerMapInstance = null;
+        let pickerMarker = null;
+        let chartFormatsInstance = null;
+        let chartLevelsInstance = null;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function getAllMapsFromDB() {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function saveMapToDB(mapItem) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.put(mapItem);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function deleteMapFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        /* ==========================================================================
+           2. AUTHENTIFICATION OBLIGATOIRE & SYNCHRONISATION TEMPS RÉEL
+           ========================================================================== */
+        async function initCloudAuthSession() {
+            if (!auth || !firestore) return;
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.warn('Initialisation session cloud:', err);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                currentCloudUser = user;
+
+                if (unsubscribeUserMaps) {
+                    unsubscribeUserMaps();
+                    unsubscribeUserMaps = null;
+                }
+
+                // L'application nécessite obligatoirement un compte e-mail (non anonyme)
+                if (user && !user.isAnonymous && user.email) {
+                    const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', user.uid);
+                    const dirSnap = await getDoc(userDirRef);
+
+                    if (dirSnap.exists() && dirSnap.data().status === 'deleted') {
+                        showToast('Ce compte a été supprimé par l’administrateur.');
+                        await signOut(auth);
+                        await signInAnonymously(auth);
+                        return;
+                    }
+
+                    await registerOrUpdateUserDirectory(user);
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('user-app-shell').classList.remove('hidden');
+                    updateAccountUIState(user);
+                    listenToUserCloudMaps(user.uid);
+                } else {
+                    allMaps = [];
+                    document.getElementById('user-app-shell').classList.add('hidden');
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                    lucide.createIcons();
+                }
+            });
+        }
+
+        function switchLandingAuthTab(mode) {
+            landingAuthMode = mode;
+            const loginTab = document.getElementById('landing-tab-login');
+            const regTab = document.getElementById('landing-tab-register');
+            const nameGroup = document.getElementById('landing-name-group');
+            const nameInput = document.getElementById('landing-display-name');
+            const submitBtn = document.getElementById('landing-submit-btn');
+            document.getElementById('landing-auth-error').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginTab.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                regTab.className = 'py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
+                nameGroup.classList.add('hidden');
+                nameInput.required = false;
+                submitBtn.textContent = 'Accéder à mes cartes';
+            } else {
+                regTab.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                loginTab.className = 'py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
+                nameGroup.classList.remove('hidden');
+                nameInput.required = true;
+                submitBtn.textContent = 'Créer mon compte et démarrer';
+            }
+        }
+
+        async function handleLandingAuthSubmit(event) {
+            event.preventDefault();
+            if (!auth || !firestore) {
+                showToast('Configure tes clés Firebase dans DEFAULT_FIREBASE_CONFIG pour activer le Cloud.');
+                return;
+            }
+
+            const email = document.getElementById('landing-email').value.trim();
+            const password = document.getElementById('landing-password').value;
+            const displayName = document.getElementById('landing-display-name').value.trim();
+            const clubName = document.getElementById('landing-club-name').value.trim();
+            const errBox = document.getElementById('landing-auth-error');
+            const submitBtn = document.getElementById('landing-submit-btn');
+
+            errBox.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                if (landingAuthMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await registerOrUpdateUserDirectory(cred.user, displayName, clubName);
+                    showToast('Bienvenue sur O-Maps !');
+                } else {
+                    // Vérifier d'abord s'il s'agit d'une connexion avec un mot de passe temporaire généré par l'admin
+                    const tempResetRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email));
+                    const tempSnap = await getDoc(tempResetRef);
+
+                    if (tempSnap.exists() && tempSnap.data().tempPassword === password) {
+                        const resetData = tempSnap.data();
+                        pendingTempPasswordLogin = {
+                            email,
+                            previousPassword: resetData.previousPassword || '',
+                            tempPassword: password,
+                            uid: resetData.uid
+                        };
+                        // Connexion technique avec l'ancien identifiant pour permettre le changement immédiat du mot de passe
+                        if (resetData.previousPassword) {
+                            await signInWithEmailAndPassword(auth, email, resetData.previousPassword);
+                        }
+                        document.getElementById('modal-force-password').classList.remove('hidden');
+                        lucide.createIcons();
+                        return;
+                    }
+
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    // Mémoriser l'empreinte de connexion sécurisée pour permettre la réinitialisation admin
+                    await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', cred.user.uid), {
+                        authSecret: password
+                    }, { merge: true });
+                }
+            } catch (err) {
+                let msg = 'Erreur de connexion.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Cette adresse e-mail possède déjà un compte.';
+                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'E-mail ou mot de passe incorrect.';
+                else if (err.code === 'auth/weak-password') msg = 'Le mot de passe doit contenir au moins 6 caractères.';
+                errBox.textContent = msg;
+                errBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function submitForcedNewPassword(event) {
+            event.preventDefault();
+            const newPwd = document.getElementById('forced-new-pwd').value;
+            const confirmPwd = document.getElementById('forced-confirm-pwd').value;
+            const errEl = document.getElementById('forced-pwd-error');
+
+            if (newPwd !== confirmPwd) {
+                errEl.textContent = 'Les deux mots de passe ne correspondent pas.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                if (auth.currentUser && !auth.currentUser.isAnonymous) {
+                    await updatePassword(auth.currentUser, newPwd);
+                    const uid = auth.currentUser.uid;
+                    const email = auth.currentUser.email;
+
+                    await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid), {
+                        authSecret: newPwd,
+                        mustResetPassword: false
+                    }, { merge: true });
+
+                    await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email)));
+                }
+
+                pendingTempPasswordLogin = null;
+                document.getElementById('modal-force-password').classList.add('hidden');
+                showToast('Nouveau mot de passe enregistré !');
+            } catch (err) {
+                errEl.textContent = 'Impossible de mettre à jour le mot de passe. Réessaie.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function openForgotPasswordModal() {
+            const currentEmail = document.getElementById('landing-email')?.value.trim() || '';
+            document.getElementById('forgot-email-input').value = currentEmail;
+            document.getElementById('modal-forgot-password').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('modal-forgot-password').classList.add('hidden');
+        }
+
+        async function submitForgotPasswordRequest(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
+            if (!email) return;
+
+            if (!firestore) {
+                showToast('Configuration Cloud requise pour transmettre la demande.');
+                return;
+            }
+
+            try {
+                const reqId = encodeEmailKey(email);
+                await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_password_requests', reqId), {
+                    id: reqId,
+                    email: email,
+                    requestedAt: new Date().toISOString(),
+                    status: 'pending'
+                });
+                closeForgotPasswordModal();
+                showToast('Demande envoyée à l’administrateur !');
+            } catch (err) {
+                showToast('Erreur lors de l’envoi de la demande.');
+            }
+        }
+
+        function encodeEmailKey(email) {
+            return btoa(email.toLowerCase().trim()).replace(/[^a-zA-Z0-9]/g, '_');
+        }
+
+        async function registerOrUpdateUserDirectory(user, customName = '', customClub = '') {
+            if (!firestore || !user || user.isAnonymous) return;
+            try {
+                const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', user.uid);
+                const snap = await getDoc(userDirRef);
+                const existing = snap.exists() ? snap.data() : {};
+                const pwdInput = document.getElementById('landing-password')?.value || '';
+
+                await setDoc(userDirRef, {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: customName || existing.displayName || user.email.split('@')[0],
+                    club: customClub || existing.club || 'Non renseigné',
+                    status: existing.status || 'active',
+                    authSecret: existing.authSecret || pwdInput,
+                    lastLoginAt: new Date().toISOString(),
+                    createdAt: existing.createdAt || new Date().toISOString()
+                }, { merge: true });
+            } catch (err) {
+                console.error('Erreur mise à jour annuaire utilisateur:', err);
+            }
+        }
+
+        function listenToUserCloudMaps(uid) {
+            if (!firestore || !uid) return;
+            const userMapsCol = collection(firestore, 'artifacts', appId, 'users', uid, 'cartes');
+
+            unsubscribeUserMaps = onSnapshot(userMapsCol, async (snapshot) => {
+                const cloudMaps = [];
+                snapshot.forEach((docSnap) => {
+                    cloudMaps.push(docSnap.data());
+                });
+
+                // Vérifier si le compte a été supprimé par l'administrateur
+                const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid);
+                const dirSnap = await getDoc(userDirRef);
+                if (dirSnap.exists() && dirSnap.data().status === 'deleted') {
+                    showToast('Ce compte a été supprimé par l’administrateur.');
+                    await signOut(auth);
+                    await signInAnonymously(auth);
+                    return;
+                }
+
+                allMaps = cloudMaps;
+                for (const m of cloudMaps) {
+                    await saveMapToDB(m);
+                }
+                refreshAllViews();
+            }, (error) => {
+                console.error('Erreur synchronisation temps réel:', error);
+            });
+        }
+
+        async function saveMapUnified(mapObj) {
+            await saveMapToDB(mapObj);
+            if (firestore && currentCloudUser && !currentCloudUser.isAnonymous) {
+                const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', mapObj.id);
+                await setDoc(docRef, mapObj);
+            } else {
+                allMaps = await getAllMapsFromDB();
+                refreshAllViews();
+            }
+        }
+
+        async function deleteMapUnified(id) {
+            await deleteMapFromDB(id);
+            if (firestore && currentCloudUser && !currentCloudUser.isAnonymous) {
+                const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', id);
+                await deleteDoc(docRef);
+            } else {
+                allMaps = await getAllMapsFromDB();
+                refreshAllViews();
+            }
+        }
+
+        function updateAccountUIState(user) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('header-account-label');
+            const bannerDesc = document.getElementById('cloud-banner-desc');
+
+            if (user && !user.isAnonymous && user.email) {
+                dot.className = 'w-2 h-2 rounded-full bg-forest-700 animate-pulse';
+                label.textContent = user.email.split('@')[0];
+                document.getElementById('logged-user-email').textContent = user.email;
+                document.getElementById('logged-user-uid').textContent = user.uid;
+                bannerDesc.textContent = `Synchronisation automatique active sur le compte ${user.email}. Tes ajouts et photos apparaissent instantanément sur PC, iPhone et Android.`;
+            }
+        }
+
+        async function handleLogoutUser() {
+            if (!auth) return;
+            await signOut(auth);
+            await signInAnonymously(auth);
+            closeAccountModal();
+            showToast('Déconnecté');
+        }
+
+        async function syncLocalToCloudNow() {
+            if (!firestore || !currentCloudUser || currentCloudUser.isAnonymous) return;
+            const localItems = await getAllMapsFromDB();
+            for (const item of localItems) {
+                const docRef = doc(firestore, 'artifacts', appId, 'users', currentCloudUser.uid, 'cartes', item.id);
+                await setDoc(docRef, item, { merge: true });
+            }
+            showToast(`${localItems.length} carte(s) synchronisée(s) !`);
+        }
+
+        /* ==========================================================================
+           3. CONSOLE ADMINISTRATION (EXCLUSIVEMENT GESTION DES COMPTES, SANS CARTES)
+           ========================================================================== */
+        async function loadAdminPinFromCloud() {
+            if (!firestore) return;
+            try {
+                const cfgRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_admin_config', 'settings');
+                const snap = await getDoc(cfgRef);
+                if (snap.exists() && snap.data().pin) {
+                    adminPinCode = snap.data().pin;
+                }
+            } catch (e) {
+                console.warn('Utilisation PIN admin par défaut');
+            }
+        }
+
+        function openAdminGateModal() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-pin-error').classList.add('hidden');
+            document.getElementById('modal-admin-gate').classList.remove('hidden');
+        }
+
+        function closeAdminGateModal() {
+            document.getElementById('modal-admin-gate').classList.add('hidden');
+        }
+
+        async function unlockAdminConsole(event) {
+            event.preventDefault();
+            await loadAdminPinFromCloud();
+            const entered = document.getElementById('admin-pin-input').value.trim();
+            if (entered !== adminPinCode) {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+                return;
+            }
+            closeAdminGateModal();
+            openAdminPanel();
+        }
+
+        function openAdminPanel() {
+            document.getElementById('modal-admin-panel').classList.remove('hidden');
+            document.getElementById('admin-generated-code-box').classList.add('hidden');
+            lucide.createIcons();
+
+            if (!firestore) return;
+            const usersCol = collection(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users');
+            const requestsCol = collection(firestore, 'artifacts', appId, 'public', 'data', 'omaps_password_requests');
+
+            if (unsubscribeAdminRequests) unsubscribeAdminRequests();
+            unsubscribeAdminRequests = onSnapshot(requestsCol, (reqSnap) => {
+                const requests = [];
+                reqSnap.forEach(d => {
+                    const data = d.data();
+                    if (data.status === 'pending') requests.push(data);
+                });
+                requests.sort((a, b) => (b.requestedAt || '').localeCompare(a.requestedAt || ''));
+
+                const section = document.getElementById('admin-requests-section');
+                const badge = document.getElementById('admin-requests-badge');
+                const list = document.getElementById('admin-requests-list');
+                document.getElementById('admin-stat-pending').textContent = requests.length;
+
+                if (requests.length === 0) {
+                    section.classList.add('hidden');
+                    return;
+                }
+
+                section.classList.remove('hidden');
+                badge.textContent = requests.length;
+                list.innerHTML = requests.map(r => {
+                    const reqDate = r.requestedAt ? new Date(r.requestedAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                    <div class="bg-white p-3 rounded-xl border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">${escapeHTML(r.email)}</div>
+                            <div class="text-[11px] text-slate-500">Demandé le ${reqDate}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="adminHandleForgotRequest('${escapeHTML(r.email)}')" class="px-3 py-1.5 rounded-lg bg-orienteering hover:bg-orienteering-hover text-white text-xs font-bold transition">
+                                Générer code temporaire
+                            </button>
+                            <button type="button" onclick="adminDismissForgotRequest('${escapeHTML(r.email)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">
+                                Ignorer
+                            </button>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            });
+
+            if (unsubscribeAdminUsers) unsubscribeAdminUsers();
+            unsubscribeAdminUsers = onSnapshot(usersCol, (snapshot) => {
+                const users = [];
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    if (data.status !== 'deleted') users.push(data);
+                });
+                users.sort((a, b) => (b.lastLoginAt || '').localeCompare(a.lastLoginAt || ''));
+
+                const activeCount = users.filter(u => !u.mustResetPassword).length;
+
+                document.getElementById('admin-stat-users').textContent = users.length;
+                document.getElementById('admin-stat-active').textContent = activeCount;
+
+                const listEl = document.getElementById('admin-users-list');
+                if (users.length === 0) {
+                    listEl.innerHTML = '<p class="text-xs text-slate-400 p-6 bg-white border border-slate-200 rounded-2xl text-center">Aucun compte utilisateur inscrit pour le moment.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = users.map(u => {
+                    const isPendingReset = Boolean(u.mustResetPassword);
+                    const lastDate = u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+                    return `
+                    <div class="p-4 rounded-2xl border bg-white border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(u.displayName || 'Orienteur')}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                                    Club : ${escapeHTML(u.club || 'Non renseigné')}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPendingReset ? 'bg-amber-100 text-amber-800' : 'bg-forest-50 text-forest-800'}">
+                                    ${isPendingReset ? 'Code temporaire actif' : 'Actif'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 truncate">${escapeHTML(u.email)}</p>
+                            <p class="text-[11px] text-slate-400">Dernière activité : ${lastDate}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="adminGenerateRandomPassword('${escapeHTML(u.uid)}', '${escapeHTML(u.email)}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition" title="Générer un mot de passe temporaire aléatoire">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5 text-orienteering"></i>
+                                <span>Réinitialiser MDP</span>
+                            </button>
+                            <button type="button" onclick="adminDeleteAccount('${escapeHTML(u.uid)}', '${escapeHTML(u.email)}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5 transition" title="Supprimer définitivement ce compte">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Supprimer</span>
+                            </button>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            }, (err) => {
+                console.error('Erreur lecture annuaire admin:', err);
+            });
+        }
+
+        function generateRandomTempPassword(length = 10) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+            let out = '';
+            const array = new Uint32Array(length);
+            crypto.getRandomValues(array);
+            for (let i = 0; i < length; i++) {
+                out += chars[array[i] % chars.length];
+            }
+            return out;
+        }
+
+        async function adminGenerateRandomPassword(uid, email) {
+            if (!firestore || !uid || !email) return;
+            try {
+                const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid);
+                const snap = await getDoc(userDirRef);
+                const userData = snap.exists() ? snap.data() : {};
+
+                const randomTempPwd = generateRandomTempPassword(10);
+
+                // Enregistrement du mot de passe temporaire aléatoire (sans jamais afficher l'ancien mot de passe)
+                await setDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email)), {
+                    uid,
+                    email,
+                    tempPassword: randomTempPwd,
+                    previousPassword: userData.authSecret || '',
+                    createdAt: new Date().toISOString()
+                });
+
+                await setDoc(userDirRef, {
+                    mustResetPassword: true
+                }, { merge: true });
+
+                // Clôturer la demande de mot de passe oublié correspondante si elle existe
+                await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_password_requests', encodeEmailKey(email)));
+
+                document.getElementById('admin-reset-target-email').textContent = email;
+                document.getElementById('admin-temp-password-value').textContent = randomTempPwd;
+                document.getElementById('admin-generated-code-box').classList.remove('hidden');
+                lucide.createIcons();
+                showToast('Mot de passe temporaire généré !');
+            } catch (err) {
+                showToast('Erreur lors de la réinitialisation.');
+            }
+        }
+
+        async function adminHandleForgotRequest(email) {
+            if (!firestore || !email) return;
+            const usersCol = collection(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users');
+            // Recherche du compte correspondant à cet e-mail
+            const { getDocs } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+            const snap = await getDocs(usersCol);
+            let targetUid = null;
+            snap.forEach(d => {
+                const data = d.data();
+                if (data.status !== 'deleted' && (data.email || '').toLowerCase() === email.toLowerCase()) {
+                    targetUid = data.uid;
+                }
+            });
+
+            if (!targetUid) {
+                showToast('Aucun compte trouvé avec cette adresse e-mail.');
+                return;
+            }
+            await adminGenerateRandomPassword(targetUid, email);
+        }
+
+        async function adminDismissForgotRequest(email) {
+            if (!firestore || !email) return;
+            await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_password_requests', encodeEmailKey(email)));
+            showToast('Demande retirée');
+        }
+
+        function copyTempPassword() {
+            const code = document.getElementById('admin-temp-password-value').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Code temporaire copié !');
+        }
+
+        async function adminDeleteAccount(uid, email) {
+            if (!firestore || !uid) return;
+            const userDirRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_users', uid);
+            await setDoc(userDirRef, {
+                status: 'deleted',
+                deletedAt: new Date().toISOString()
+            }, { merge: true });
+
+            if (email) {
+                await deleteDoc(doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_temp_resets', encodeEmailKey(email)));
+            }
+            showToast('Compte utilisateur supprimé');
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('modal-admin-panel').classList.add('hidden');
+            if (unsubscribeAdminUsers) {
+                unsubscribeAdminUsers();
+                unsubscribeAdminUsers = null;
+            }
+            if (unsubscribeAdminRequests) {
+                unsubscribeAdminRequests();
+                unsubscribeAdminRequests = null;
+            }
+        }
+
+        async function updateAdminPin() {
+            const newPin = document.getElementById('new-admin-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast('Le code PIN doit contenir au moins 4 caractères.');
+                return;
+            }
+            adminPinCode = newPin;
+            if (firestore) {
+                const cfgRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'omaps_admin_config', 'settings');
+                await setDoc(cfgRef, { pin: newPin, updatedAt: new Date().toISOString() }, { merge: true });
+            }
+            document.getElementById('new-admin-pin').value = '';
+            showToast('Nouveau code PIN Administrateur enregistré !');
+        }
+
+        function openAccountModal() {
+            document.getElementById('modal-account').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAccountModal() {
+            document.getElementById('modal-account').classList.add('hidden');
+        }
+
+        function refreshAllViews() {
+            populateCountryFilter();
+            renderCardsList();
+            updateHeaderSubtitle();
+            if (!document.getElementById('view-map').classList.contains('hidden')) {
+                initOrUpdateWorldMap();
+            }
+            if (!document.getElementById('view-stats').classList.contains('hidden')) {
+                renderStatistics();
+            }
+        }
+
+        /* ==========================================================================
+           4. INITIALISATION & NAVIGATION ONGLETS
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            await initDB();
+            await initCloudAuthSession();
+
+            document.getElementById('search-input')?.addEventListener('input', renderCardsList);
+            document.getElementById('sort-select')?.addEventListener('change', renderCardsList);
+            document.getElementById('filter-format')?.addEventListener('change', renderCardsList);
+            document.getElementById('filter-level')?.addEventListener('change', renderCardsList);
+            document.getElementById('filter-country')?.addEventListener('change', renderCardsList);
+
+            document.getElementById('field-lat')?.addEventListener('change', syncPickerFromInputs);
+            document.getElementById('field-lng')?.addEventListener('change', syncPickerFromInputs);
+            setupCommuneAutocomplete();
+        });
+
+        function switchTab(tab) {
+            const views = {
+                list: document.getElementById('view-list'),
+                map: document.getElementById('view-map'),
+                stats: document.getElementById('view-stats')
+            };
+            const navs = {
+                list: document.getElementById('nav-list'),
+                map: document.getElementById('nav-map'),
+                stats: document.getElementById('nav-stats')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === tab) {
+                    views[key].classList.remove('hidden');
+                    navs[key].classList.remove('text-slate-400', 'font-medium');
+                    navs[key].classList.add('text-forest-800', 'font-bold');
+                } else {
+                    views[key].classList.add('hidden');
+                    navs[key].classList.add('text-slate-400', 'font-medium');
+                    navs[key].classList.remove('text-forest-800', 'font-bold');
+                }
+            });
+
+            if (tab === 'map') {
+                // Délai court pour garantir que le conteneur a bien sa taille réelle avant rendu Leaflet
+                setTimeout(() => {
+                    initOrUpdateWorldMap();
+                }, 80);
+            } else if (tab === 'stats') {
+                renderStatistics();
+            }
+        }
+
+        function updateHeaderSubtitle() {
+            const totalPostes = allMaps.reduce((acc, m) => acc + (Number(m.postes) || 0), 0);
+            document.getElementById('header-subtitle').textContent = `${allMaps.length} carte${allMaps.length > 1 ? 's' : ''} • ${totalPostes} postes`;
+        }
+
+        /* ==========================================================================
+           4. VUE LISTE : FILTRAGE, TRI PAR LOCALISATION & RENDU
+           ========================================================================== */
+        function getFormatBadgeStyle(format) {
+            switch (format) {
+                case 'Sprint': return 'bg-amber-100 text-amber-800 border-amber-200';
+                case 'MD': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'LD': return 'bg-orange-100 text-orange-800 border-orange-200';
+                case 'Relais': return 'bg-blue-100 text-blue-800 border-blue-200';
+                default: return 'bg-purple-100 text-purple-800 border-purple-200';
+            }
+        }
+
+        function populateCountryFilter() {
+            const select = document.getElementById('filter-country');
+            const currentVal = select.value;
+            const countries = [...new Set(allMaps.map(m => m.country.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+            select.innerHTML = '<option value="">Tous pays</option>' + countries.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            if (countries.includes(currentVal)) select.value = currentVal;
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-format').value = '';
+            document.getElementById('filter-level').value = '';
+            document.getElementById('filter-country').value = '';
+            renderCardsList();
+        }
+
+        function renderCardsList() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const sortBy = document.getElementById('sort-select').value;
+            const fFormat = document.getElementById('filter-format').value;
+            const fLevel = document.getElementById('filter-level').value;
+            const fCountry = document.getElementById('filter-country').value;
+
+            const hasActiveFilters = query || fFormat || fLevel || fCountry;
+            document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasActiveFilters);
+
+            let filtered = allMaps.filter(m => {
+                if (fFormat && m.format !== fFormat) return false;
+                if (fLevel && m.level !== fLevel) return false;
+                if (fCountry && m.country !== fCountry) return false;
+                if (query) {
+                    const hay = `${m.raceName} ${m.mapName} ${m.country} ${m.department} ${m.format} ${m.level}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            // Tri
+            filtered.sort((a, b) => {
+                if (sortBy === 'loc-asc') {
+                    const locA = `${a.country} ${a.department} ${a.mapName}`;
+                    const locB = `${b.country} ${b.department} ${b.mapName}`;
+                    return locA.localeCompare(locB, 'fr', { numeric: true });
+                }
+                if (sortBy === 'date-desc') return (b.date || '').localeCompare(a.date || '');
+                if (sortBy === 'date-asc') return (a.date || '').localeCompare(b.date || '');
+                if (sortBy === 'postes-desc') return (Number(b.postes) || 0) - (Number(a.postes) || 0);
+                if (sortBy === 'name-asc') return a.mapName.localeCompare(b.mapName, 'fr');
+                return 0;
+            });
+
+            const grid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(map => {
+                const hasPhoto = map.photos && map.photos.length > 0;
+                const photoCount = map.photos ? map.photos.length : 0;
+                const formattedDate = map.date ? new Date(map.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+                return `
+                <article onclick="openDetailModal('${map.id}')" class="group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-forest-600/50 transition overflow-hidden cursor-pointer flex flex-col">
+                    <!-- Aperçu Photo ou Bannière Topographique -->
+                    <div class="relative h-40 bg-slate-100 overflow-hidden">
+                        ${hasPhoto
+                            ? `<img src="${map.photos[0]}" alt="${escapeHTML(map.mapName)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">`
+                            : `<div class="w-full h-full bg-gradient-to-br from-forest-50 via-emerald-50 to-orange-50 flex flex-col items-center justify-center p-4 text-center relative">
+                                <svg class="w-12 h-12 text-forest-700/25 mb-1" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">
+                                    <path d="M10 30 Q 40 10, 70 35 T 95 25" />
+                                    <path d="M5 55 Q 35 35, 65 60 T 95 50" />
+                                    <path d="M10 80 Q 45 60, 75 85 T 95 75" />
+                                    <circle cx="52" cy="48" r="10" stroke="#ea580c" stroke-width="4"/>
+                                </svg>
+                                <span class="text-[11px] font-medium text-slate-400">Aucune photo ajoutée</span>
+                               </div>`
+                        }
+
+                        <!-- Badges haut -->
+                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border shadow-sm backdrop-blur-sm ${getFormatBadgeStyle(map.format)}">
+                                ${escapeHTML(map.format)}
+                            </span>
+                            <span class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 shadow-sm">
+                                ${escapeHTML(map.level)}
+                            </span>
+                        </div>
+
+                        ${photoCount > 1 ? `
+                        <div class="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold flex items-center gap-1">
+                            <i data-lucide="images" class="w-3 h-3"></i>
+                            <span>${photoCount}</span>
+                        </div>` : ''}
+                    </div>
+
+                    <!-- Contenu texte -->
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium mb-1">
+                                <span>${formattedDate}</span>
+                                <span class="text-orienteering font-bold">${map.postes} postes</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-forest-800 transition">${escapeHTML(map.mapName)}</h3>
+                            <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${escapeHTML(map.raceName)}</p>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                            <span class="flex items-center gap-1.5 font-medium truncate">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-forest-700 shrink-0"></i>
+                                <span class="truncate">${escapeHTML(map.department)}, ${escapeHTML(map.country)}</span>
+                            </span>
+                            ${(map.lat && map.lng) ? `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Géolocalisée"></span>` : ''}
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /* ==========================================================================
+           5. CARTE INTERACTIVE MONDE (LEAFLET)
+           ========================================================================== */
+        function getMarkerColor(format) {
+            switch (format) {
+                case 'Sprint': return '#f59e0b';
+                case 'MD': return '#059669';
+                case 'LD': return '#ea580c';
+                case 'Relais': return '#2563eb';
+                default: return '#9333ea';
+            }
+        }
+
+        function setMapFormatFilter(fmt) {
+            mapFormatFilter = fmt;
+            document.querySelectorAll('.map-fmt-btn').forEach(btn => {
+                if (btn.dataset.mapFmt === fmt) {
+                    btn.className = 'map-fmt-btn px-3 py-1 rounded-full text-xs font-bold bg-forest-800 text-white shrink-0';
+                } else {
+                    btn.className = 'map-fmt-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 shrink-0';
+                }
+            });
+            initOrUpdateWorldMap();
+        }
+
+        function initOrUpdateWorldMap() {
+            const container = document.getElementById('world-map');
+            if (!container || container.offsetParent === null) return;
+
+            if (!worldMapInstance) {
+                worldMapInstance = L.map('world-map', { zoomControl: true }).setView([46.6, 2.4], 5);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution: '© OpenStreetMap'
+                }).addTo(worldMapInstance);
+                worldMarkersLayer = L.layerGroup().addTo(worldMapInstance);
+            }
+
+            worldMapInstance.invalidateSize(true);
+            setTimeout(() => {
+                if (worldMapInstance) worldMapInstance.invalidateSize(true);
+            }, 200);
+
+            worldMarkersLayer.clearLayers();
+
+            const geoMaps = allMaps.filter(m => {
+                const hasCoords = typeof m.lat === 'number' && typeof m.lng === 'number' && !isNaN(m.lat) && !isNaN(m.lng);
+                if (!hasCoords) return false;
+                if (mapFormatFilter && m.format !== mapFormatFilter) return false;
+                return true;
+            });
+
+            document.getElementById('map-counter-badge').textContent = `${geoMaps.length} carte${geoMaps.length > 1 ? 's' : ''} géolocalisée${geoMaps.length > 1 ? 's' : ''}`;
+
+            geoMaps.forEach(m => {
+                const color = getMarkerColor(m.format);
+                const icon = L.divIcon({
+                    className: 'custom-o-pin',
+                    html: `<div style="background:${color};width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
+                            <div style="width:8px;height:8px;background:white;border-radius:50%;transform:rotate(45deg);"></div>
+                           </div>`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 26],
+                    popupAnchor: [0, -24]
+                });
+
+                const marker = L.marker([m.lat, m.lng], { icon });
+                const popupHTML = `
+                    <div style="font-family:Inter,sans-serif;min-width:190px;">
+                        <span style="display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;background:#ffedd5;color:#c2410c;margin-bottom:4px;">${escapeHTML(m.format)} • ${escapeHTML(m.level)}</span>
+                        <div style="font-weight:800;font-size:13px;color:#0f172a;line-height:1.25;">${escapeHTML(m.mapName)}</div>
+                        <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHTML(m.raceName)}</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:4px;">📍 ${escapeHTML(m.department)} (${escapeHTML(m.country)}) • <b>${m.postes} postes</b></div>
+                        <button type="button" onclick="openDetailModal('${m.id}')" style="margin-top:8px;width:100%;padding:6px 10px;background:#166534;color:white;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">
+                            Voir la carte & photos
+                        </button>
+                    </div>
+                `;
+                marker.bindPopup(popupHTML);
+                worldMarkersLayer.addLayer(marker);
+            });
+
+            if (geoMaps.length > 0) {
+                const bounds = L.latLngBounds(geoMaps.map(m => [m.lat, m.lng]));
+                worldMapInstance.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+            }
+        }
+
+        function fitWorldMapBounds() {
+            initOrUpdateWorldMap();
+        }
+
+        /* ==========================================================================
+           6. STATISTIQUES & GRAPHIQUES (CHART.JS)
+           ========================================================================== */
+        function renderStatistics() {
+            const currentYear = new Date().getFullYear().toString();
+            document.getElementById('stat-current-year').textContent = currentYear;
+
+            const mapsThisYear = allMaps.filter(m => (m.date || '').startsWith(currentYear));
+            const postesThisYear = mapsThisYear.reduce((s, m) => s + (Number(m.postes) || 0), 0);
+            const totalPostes = allMaps.reduce((s, m) => s + (Number(m.postes) || 0), 0);
+            const totalPhotos = allMaps.reduce((s, m) => s + (m.photos ? m.photos.length : 0), 0);
+
+            const countriesSet = new Set(allMaps.map(m => m.country.trim()).filter(Boolean));
+            const deptsSet = new Set(allMaps.map(m => m.department.trim()).filter(Boolean));
+
+            document.getElementById('stat-postes-year').textContent = postesThisYear;
+            document.getElementById('stat-courses-year').textContent = `${mapsThisYear.length} course${mapsThisYear.length > 1 ? 's' : ''} cette année`;
+            document.getElementById('stat-postes-total').textContent = totalPostes;
+            document.getElementById('stat-avg-postes').textContent = allMaps.length ? `Moy. ${(totalPostes / allMaps.length).toFixed(1)} postes / course` : 'Moy. 0 postes';
+            document.getElementById('stat-total-maps').textContent = allMaps.length;
+            document.getElementById('stat-total-photos').textContent = `${totalPhotos} photo${totalPhotos > 1 ? 's' : ''} stockée${totalPhotos > 1 ? 's' : ''}`;
+            document.getElementById('stat-countries-count').textContent = countriesSet.size;
+            document.getElementById('stat-depts-count').textContent = `${deptsSet.size} département${deptsSet.size > 1 ? 's' : ''}`;
+
+            // Graphique Formats
+            const formatsOrder = ['Sprint', 'MD', 'LD', 'Relais', 'Autre'];
+            const formatCounts = formatsOrder.map(fmt => allMaps.filter(m => m.format === fmt).length);
+
+            if (chartFormatsInstance) chartFormatsInstance.destroy();
+            chartFormatsInstance = new Chart(document.getElementById('chart-formats'), {
+                type: 'doughnut',
+                data: {
+                    labels: formatsOrder,
+                    datasets: [{
+                        data: formatCounts,
+                        backgroundColor: ['#f59e0b', '#059669', '#ea580c', '#2563eb', '#9333ea'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+
+            // Graphique Niveaux
+            const levelsOrder = ['Départemental', 'Régional', 'National', 'International'];
+            const levelCounts = levelsOrder.map(lvl => allMaps.filter(m => m.level === lvl).length);
+
+            if (chartLevelsInstance) chartLevelsInstance.destroy();
+            chartLevelsInstance = new Chart(document.getElementById('chart-levels'), {
+                type: 'bar',
+                data: {
+                    labels: levelsOrder,
+                    datasets: [{
+                        label: 'Courses',
+                        data: levelCounts,
+                        backgroundColor: '#166534',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } } },
+                        x: { ticks: { font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+
+            // Liste Pays & Départements
+            renderBreakdownList('stats-countries-list', 'country');
+            renderBreakdownList('stats-depts-list', 'department');
+        }
+
+        function renderBreakdownList(containerId, field) {
+            const container = document.getElementById(containerId);
+            const counts = {};
+            allMaps.forEach(m => {
+                const key = (m[field] || 'Non renseigné').trim();
+                counts[key] = (counts[key] || 0) + 1;
+            });
+
+            const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            const maxVal = sorted.length ? sorted[0][1] : 1;
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400">Aucune donnée disponible.</p>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(([name, count]) => {
+                const pct = Math.round((count / maxVal) * 100);
+                return `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-slate-700 truncate pr-2">${escapeHTML(name)}</span>
+                        <span class="text-slate-900 shrink-0">${count} course${count > 1 ? 's' : ''}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-forest-700 rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           7. MODALE AJOUT / ÉDITION & MINI-CARTE GPS + COMPRESSION PHOTOS
+           ========================================================================== */
+        function openMapModal(editId = null) {
+            document.getElementById('map-form').reset();
+            currentDraftPhotos = [];
+            document.getElementById('field-id').value = '';
+            document.getElementById('field-commune').value = '';
+            document.getElementById('commune-suggestions').classList.add('hidden');
+            document.getElementById('field-date').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('field-country').value = 'France';
+            document.getElementById('modal-form-title').textContent = editId ? 'Modifier la carte' : 'Nouvelle carte de CO';
+
+            let initialLat = 46.6;
+            let initialLng = 2.4;
+            let initialZoom = 5;
+
+            if (editId) {
+                const item = allMaps.find(m => m.id === editId);
+                if (item) {
+                    document.getElementById('field-id').value = item.id;
+                    document.getElementById('field-race-name').value = item.raceName;
+                    document.getElementById('field-map-name').value = item.mapName;
+                    document.getElementById('field-date').value = item.date;
+                    document.getElementById('field-format').value = item.format;
+                    document.getElementById('field-level').value = item.level;
+                    document.getElementById('field-country').value = item.country;
+                    document.getElementById('field-dept').value = item.department;
+                    document.getElementById('field-postes').value = item.postes;
+                    if (item.commune) {
+                        document.getElementById('field-commune').value = item.commune;
+                    }
+                    if (item.lat && item.lng) {
+                        document.getElementById('field-lat').value = item.lat;
+                        document.getElementById('field-lng').value = item.lng;
+                        initialLat = item.lat;
+                        initialLng = item.lng;
+                        initialZoom = 12;
+                    }
+                    currentDraftPhotos = [...(item.photos || [])];
+                }
+            }
+
+            renderDraftPhotos();
+            document.getElementById('modal-form').classList.remove('hidden');
+
+            setTimeout(() => {
+                initPickerMap(initialLat, initialLng, initialZoom, Boolean(editId && document.getElementById('field-lat').value));
+            }, 80);
+        }
+
+        function closeMapModal() {
+            document.getElementById('modal-form').classList.add('hidden');
+        }
+
+        function initPickerMap(lat, lng, zoom, placePin) {
+            const container = document.getElementById('picker-map');
+            if (!container || container.offsetParent === null) return;
+
+            if (!pickerMapInstance) {
+                pickerMapInstance = L.map('picker-map').setView([lat, lng], zoom);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution: '© OSM'
+                }).addTo(pickerMapInstance);
+
+                pickerMapInstance.on('click', (e) => {
+                    setPickerCoordinates(e.latlng.lat, e.latlng.lng, false);
+                });
+            } else {
+                pickerMapInstance.setView([lat, lng], zoom);
+            }
+
+            pickerMapInstance.invalidateSize(true);
+            setTimeout(() => {
+                if (pickerMapInstance) pickerMapInstance.invalidateSize(true);
+            }, 200);
+
+            if (placePin) {
+                setPickerCoordinates(lat, lng, false);
+            } else if (pickerMarker) {
+                pickerMapInstance.removeLayer(pickerMarker);
+                pickerMarker = null;
+            }
+        }
+
+        function setPickerCoordinates(lat, lng, centerMap = true) {
+            const roundedLat = Number(lat.toFixed(5));
+            const roundedLng = Number(lng.toFixed(5));
+            document.getElementById('field-lat').value = roundedLat;
+            document.getElementById('field-lng').value = roundedLng;
+
+            if (!pickerMapInstance) return;
+            if (pickerMarker) {
+                pickerMarker.setLatLng([roundedLat, roundedLng]);
+            } else {
+                pickerMarker = L.marker([roundedLat, roundedLng], { draggable: true }).addTo(pickerMapInstance);
+                pickerMarker.on('dragend', (ev) => {
+                    const pos = ev.target.getLatLng();
+                    setPickerCoordinates(pos.lat, pos.lng, false);
+                });
+            }
+            if (centerMap) {
+                pickerMapInstance.setView([roundedLat, roundedLng], 13);
+            }
+        }
+
+        function syncPickerFromInputs() {
+            const lat = parseFloat(document.getElementById('field-lat').value);
+            const lng = parseFloat(document.getElementById('field-lng').value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                setPickerCoordinates(lat, lng, true);
+            }
+        }
+
+        function setupCommuneAutocomplete() {
+            const input = document.getElementById('field-commune');
+            const listBox = document.getElementById('commune-suggestions');
+            if (!input || !listBox) return;
+
+            input.addEventListener('input', () => {
+                const q = input.value.trim();
+                clearTimeout(communeSearchTimer);
+
+                if (q.length < 3) {
+                    listBox.classList.add('hidden');
+                    listBox.innerHTML = '';
+                    return;
+                }
+
+                communeSearchTimer = setTimeout(async () => {
+                    try {
+                        const isPostal = /^\d{3,5}$/.test(q);
+                        const param = isPostal ? `codePostal=${encodeURIComponent(q)}` : `nom=${encodeURIComponent(q)}`;
+                        const url = `https://geo.api.gouv.fr/communes?${param}&fields=nom,code,codesPostaux,departement,centre&boost=population&limit=10`;
+                        const res = await fetch(url);
+                        const communes = await res.json();
+
+                        if (!Array.isArray(communes) || communes.length === 0) {
+                            listBox.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Aucune commune française trouvée.</div>';
+                            listBox.classList.remove('hidden');
+                            return;
+                        }
+
+                        window._communeResults = communes;
+                        listBox.innerHTML = communes.map((c, idx) => {
+                            const cp = (c.codesPostaux && c.codesPostaux[0]) ? c.codesPostaux[0] : '';
+                            const deptCode = c.departement?.code || '';
+                            const deptNom = c.departement?.nom || '';
+                            return `
+                            <button type="button" onclick="selectCommuneFromList(${idx})" class="w-full text-left px-3.5 py-2.5 hover:bg-forest-50 transition flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-900">${escapeHTML(c.nom)} <span class="font-normal text-slate-500">(${escapeHTML(cp)})</span></div>
+                                    <div class="text-[11px] text-slate-500">${escapeHTML(deptCode)} - ${escapeHTML(deptNom)}</div>
+                                </div>
+                                <span class="text-[10px] font-bold text-forest-800 bg-forest-50 px-2 py-0.5 rounded-md">Choisir</span>
+                            </button>
+                            `;
+                        }).join('');
+                        listBox.classList.remove('hidden');
+                    } catch (err) {
+                        console.error('Erreur recherche commune:', err);
+                    }
+                }, 250);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !listBox.contains(e.target)) {
+                    listBox.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectCommuneFromList(index) {
+            const c = (window._communeResults || [])[index];
+            if (!c) return;
+
+            const cp = (c.codesPostaux && c.codesPostaux[0]) ? ` (${c.codesPostaux[0]})` : '';
+            document.getElementById('field-commune').value = `${c.nom}${cp}`;
+            document.getElementById('commune-suggestions').classList.add('hidden');
+
+            // Remplissage automatique Pays & Département
+            document.getElementById('field-country').value = 'France';
+            if (c.departement) {
+                document.getElementById('field-dept').value = `${c.departement.code} - ${c.departement.nom}`;
+            }
+
+            // Placement du marqueur déplaçable sur la commune
+            if (c.centre && Array.isArray(c.centre.coordinates)) {
+                const [lng, lat] = c.centre.coordinates;
+                setPickerCoordinates(lat, lng, true);
+                showToast(`Commune sélectionnée : déplace le point sur la forêt si besoin.`);
+            }
+        }
+
+        async function geocodeCurrentLocation() {
+            const mapName = document.getElementById('field-map-name').value.trim();
+            const dept = document.getElementById('field-dept').value.trim();
+            const country = document.getElementById('field-country').value.trim();
+            const query = [mapName, dept, country].filter(Boolean).join(', ');
+
+            if (!query) {
+                showToast('Renseigne au moins le nom de la carte ou le département');
+                return;
+            }
+
+            const btn = document.getElementById('btn-geocode');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>Recherche...</span>';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    setPickerCoordinates(parseFloat(data[0].lat), parseFloat(data[0].lon), true);
+                    showToast('Position trouvée ! Ajuste sur la carte si besoin.');
+                } else {
+                    const fallbackQuery = [dept, country].filter(Boolean).join(', ');
+                    const res2 = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fallbackQuery)}`);
+                    const data2 = await res2.json();
+                    if (data2 && data2.length > 0) {
+                        setPickerCoordinates(parseFloat(data2[0].lat), parseFloat(data2[0].lon), true);
+                        showToast('Centré sur le département — clique sur la forêt exacte.');
+                    } else {
+                        showToast('Lieu introuvable, clique directement sur la carte.');
+                    }
+                }
+            } catch (err) {
+                showToast('Erreur réseau — place le point manuellement sur la carte.');
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        async function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            for (const file of files) {
+                try {
+                    // Compression optimisée (900px / 0.72) pour compatibilité synchronisation Cloud & mobile
+                    const compressedDataUrl = await compressImageFile(file, 900, 0.72);
+                    currentDraftPhotos.push(compressedDataUrl);
+                } catch (err) {
+                    console.error('Erreur compression image:', err);
+                }
+            }
+            renderDraftPhotos();
+            event.target.value = '';
+        }
+
+        function compressImageFile(file, maxDimension, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderDraftPhotos() {
+            document.getElementById('photo-count-label').textContent = `${currentDraftPhotos.length} photo${currentDraftPhotos.length > 1 ? 's' : ''}`;
+            const container = document.getElementById('photo-previews');
+            container.innerHTML = currentDraftPhotos.map((src, idx) => `
+                <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 group">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeDraftPhoto(${idx})" class="absolute top-1 right-1 p-1 rounded-lg bg-red-600 text-white shadow">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function removeDraftPhoto(index) {
+            currentDraftPhotos.splice(index, 1);
+            renderDraftPhotos();
+        }
+
+        async function handleSaveMap(event) {
+            event.preventDefault();
+            const existingId = document.getElementById('field-id').value;
+            const latVal = parseFloat(document.getElementById('field-lat').value);
+            const lngVal = parseFloat(document.getElementById('field-lng').value);
+
+            const mapObj = {
+                id: existingId || ('omap-' + Date.now()),
+                raceName: document.getElementById('field-race-name').value.trim(),
+                mapName: document.getElementById('field-map-name').value.trim(),
+                commune: document.getElementById('field-commune').value.trim(),
+                date: document.getElementById('field-date').value,
+                format: document.getElementById('field-format').value,
+                level: document.getElementById('field-level').value,
+                country: document.getElementById('field-country').value.trim(),
+                department: document.getElementById('field-dept').value.trim(),
+                postes: parseInt(document.getElementById('field-postes').value, 10) || 0,
+                lat: !isNaN(latVal) ? latVal : null,
+                lng: !isNaN(lngVal) ? lngVal : null,
+                photos: currentDraftPhotos
+            };
+
+            await saveMapUnified(mapObj);
+            closeMapModal();
+            showToast(existingId ? 'Carte mise à jour et synchronisée !' : 'Nouvelle carte enregistrée !');
+        }
+
+        /* ==========================================================================
+           8. MODALE DÉTAIL, VISIONNEUSE & SUPPRESSION
+           ========================================================================== */
+        function openDetailModal(id) {
+            const map = allMaps.find(m => m.id === id);
+            if (!map) return;
+
+            const badgeFmt = document.getElementById('detail-badge-format');
+            badgeFmt.textContent = map.format;
+            badgeFmt.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold border ${getFormatBadgeStyle(map.format)}`;
+
+            document.getElementById('detail-badge-level').textContent = map.level;
+            document.getElementById('detail-date').textContent = map.date
+                ? new Date(map.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                : '';
+            document.getElementById('detail-race-name').textContent = map.raceName;
+            document.getElementById('detail-map-name').textContent = map.mapName;
+            document.getElementById('detail-country').textContent = map.country;
+            document.getElementById('detail-dept').textContent = map.department;
+            document.getElementById('detail-postes').textContent = `${map.postes} postes`;
+
+            const gallery = document.getElementById('detail-photos-gallery');
+            if (map.photos && map.photos.length > 0) {
+                gallery.innerHTML = map.photos.map((src, i) => `
+                    <div onclick="openLightbox('${src}')" class="relative rounded-2xl overflow-hidden border border-slate-200 cursor-zoom-in group bg-slate-100">
+                        <img src="${src}" alt="Photo ${i + 1}" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/70 text-white text-[11px] font-semibold flex items-center gap-1">
+                            <i data-lucide="zoom-in" class="w-3 h-3"></i> Agrandir
+                        </span>
+                    </div>
+                `).join('');
+            } else {
+                gallery.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">Aucune photo enregistrée pour cette carte. Clique sur le crayon en haut pour en ajouter.</div>`;
+            }
+
+            document.getElementById('btn-edit-detail').onclick = () => {
+                closeDetailModal();
+                openMapModal(map.id);
+            };
+            document.getElementById('btn-delete-detail').onclick = () => {
+                openConfirmModal(map.id);
+            };
+
+            document.getElementById('modal-detail').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('modal-detail').classList.add('hidden');
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+        }
+
+        function openConfirmModal(id) {
+            document.getElementById('modal-confirm').classList.remove('hidden');
+            document.getElementById('btn-confirm-yes').onclick = async () => {
+                await deleteMapUnified(id);
+                closeConfirmModal();
+                closeDetailModal();
+                showToast('Carte supprimée');
+            };
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function openHelpModal() {
+            document.getElementById('modal-help').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeHelpModal() {
+            document.getElementById('modal-help').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           9. EXPORT & IMPORT SAUVEGARDE JSON (WINDOWS <-> IPHONE)
+           ========================================================================== */
+        async function exportBackupJSON() {
+            const payload = {
+                app: 'O-Maps',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                count: allMaps.length,
+                maps: allMaps
+            };
+
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `omaps-sauvegarde-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Sauvegarde exportée (${allMaps.length} cartes)`);
+        }
+
+        async function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const importedMaps = Array.isArray(parsed) ? parsed : (parsed.maps || []);
+
+                if (!Array.isArray(importedMaps) || importedMaps.length === 0) {
+                    showToast('Fichier JSON vide ou invalide');
+                    return;
+                }
+
+                for (const item of importedMaps) {
+                    if (item && item.id && item.mapName) {
+                        await saveMapUnified(item);
+                    }
+                }
+
+                showToast(`${importedMaps.length} carte(s) importée(s) et synchronisée(s) !`);
+            } catch (err) {
+                showToast('Erreur lors de la lecture du fichier JSON');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        /* ==========================================================================
+           10. UTILITAIRES & EXPOSITION GLOBALE DES FONCTIONS HTML
+           ========================================================================== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        Object.assign(window, {
+            switchTab,
+            resetFilters,
+            setMapFormatFilter,
+            fitWorldMapBounds,
+            openMapModal,
+            closeMapModal,
+            selectCommuneFromList,
+            handlePhotoUpload,
+            removeDraftPhoto,
+            handleSaveMap,
+            openDetailModal,
+            closeDetailModal,
+            openLightbox,
+            closeLightbox,
+            openConfirmModal,
+            closeConfirmModal,
+            openHelpModal,
+            closeHelpModal,
+            exportBackupJSON,
+            importBackupJSON,
+            openAccountModal,
+            closeAccountModal,
+            switchLandingAuthTab,
+            handleLandingAuthSubmit,
+            openForgotPasswordModal,
+            closeForgotPasswordModal,
+            submitForgotPasswordRequest,
+            submitForcedNewPassword,
+            handleLogoutUser,
+            syncLocalToCloudNow,
+            openAdminGateModal,
+            closeAdminGateModal,
+            unlockAdminConsole,
+            closeAdminPanel,
+            updateAdminPin,
+            adminGenerateRandomPassword,
+            adminHandleForgotRequest,
+            adminDismissForgotRequest,
+            copyTempPassword,
+            adminDeleteAccount
+        });
+    </script>
+</body>
+</html>
