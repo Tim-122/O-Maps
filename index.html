@@ -5,8 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0f3823">
+    <meta name="apple-mobile-web-app-title" content="O-Maps">
+    <meta name="theme-color" content="#EA5810">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="app-favicon-link" rel="icon" type="image/png" href="">
+    <link id="app-manifest-link" rel="manifest" href="">
     <title>O-Maps — Gestionnaire de Cartes de Course d'Orientation</title>
+
+    <script>
+        // Génération automatique de l'icône Apple Touch Icon (PNG haute résolution) et du Manifest PWA
+        (function generateOmapsAppIcons() {
+            const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200">
+                <rect width="200" height="200" fill="#EA5810"/>
+                <g fill="none" stroke="#FBF1DC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
+                    <path d="M 98,42 C 111,42 117,61 131,72 C 144,82 152,99 161,116 C 170,132 162,149 144,154 C 127,159 114,168 94,168 C 74,168 61,157 44,150 C 28,143 26,124 37,109 C 47,94 54,76 69,67 C 82,58 86,42 98,42 Z"/>
+                    <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
+                    <path d="M 96,66 C 104,66 108,78 117,86 C 125,94 130,106 135,117 C 140,127 134,136 123,139 C 112,142 104,146 92,146 C 80,146 72,139 63,134 C 54,129 53,119 60,110 C 67,101 72,89 81,83 C 89,78 90,66 96,66 Z"/>
+                    <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                    <path d="M 94,91 C 99,91 103,99 108,105 C 112,111 111,119 104,121 C 97,123 90,124 84,121 C 78,118 78,110 83,104 C 87,98 90,91 94,91 Z"/>
+                    <path d="M 43,149 C 49,141 60,142 66,147"/>
+                    <path d="M 65,86 C 72,82 81,85 84,91"/>
+                </g>
+            </svg>`;
+            const img = new Image();
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 512, 512);
+                const pngUrl = canvas.toDataURL('image/png');
+
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                const favLink = document.getElementById('app-favicon-link');
+                const manifestLink = document.getElementById('app-manifest-link');
+                if (appleLink) appleLink.href = pngUrl;
+                if (favLink) favLink.href = pngUrl;
+
+                if (manifestLink) {
+                    const manifestObj = {
+                        name: 'O-Maps',
+                        short_name: 'O-Maps',
+                        description: "Archive & cartographie de Course d'Orientation",
+                        start_url: './',
+                        display: 'standalone',
+                        background_color: '#f8fafc',
+                        theme_color: '#EA5810',
+                        icons: [
+                            { src: pngUrl, sizes: '192x192', type: 'image/png' },
+                            { src: pngUrl, sizes: '512x512', type: 'image/png' }
+                        ]
+                    };
+                    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    manifestLink.href = URL.createObjectURL(blob);
+                }
+            };
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+        })();
+    </script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
