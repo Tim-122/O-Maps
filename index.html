@@ -289,24 +289,24 @@
                 <!-- En-tête du menu latéral -->
                 <div class="flex items-center justify-between px-1">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow-sm flex items-center justify-center" style="background-color: #EA5810;">
-                            <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="200" height="200" fill="#EA5810"/>
-                                <g fill="none" stroke="#FBF1DC" stroke-width="6.5" stroke-linecap="round">
-                                    <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
-                                    <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
-                                    <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
-                                </g>
-                            </svg>
-                        </div>
+                        <i data-lucide="shield" class="w-5 h-5 text-brand-500"></i>
                         <div>
-                            <span class="font-extrabold text-base tracking-tight text-slate-900 block leading-none">O-Maps</span>
-                            <span class="text-[10px] font-semibold text-slate-400">Navigation</span>
+                            <h2 class="text-sm font-extrabold">O-Maps — Console Administration</h2>
+                            <p class="text-[11px] text-slate-400">Espace administrateur dédié (<span id="admin-header-email">timeo.bilardu@gmail.com</span>)</p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeMobileSidebar()" class="lg:hidden p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openAccountModal()"
+                            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                            Mot de passe
+                        </button>
+                        <button type="button" id="btn-admin-logout" onclick="handleLogoutUser()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold transition">
+                            Déconnexion
+                        </button>
+                    </div>
+                </div>
+            </header>
                 </div>
 
                 <!-- Liens de navigation -->
@@ -1256,10 +1256,22 @@
                     const profileData = await registerOrUpdateUserDirectory(user);
                     currentUserProfile = profileData;
                     document.getElementById('auth-screen').classList.add('hidden');
-                    document.getElementById('user-app-shell').classList.remove('hidden');
-                    updateAccountUIState();
-                    subscribeToUserMaps(user.uid);
-                    restoreFormDraftIfNeeded();
+
+                    if (isCurrentUserAdmin()) {
+                        // Compte administrateur dédié : affiche uniquement la console admin
+                        document.getElementById('user-app-shell').classList.add('hidden');
+                        document.getElementById('admin-panel').classList.remove('hidden');
+                        subscribeAdminData();
+                        lucide.createIcons();
+                    } else {
+                        // Compte orienteur classique
+                        document.getElementById('admin-panel').classList.add('hidden');
+                        document.getElementById('user-app-shell').classList.remove('hidden');
+                        updateAccountUIState();
+                        subscribeToUserMaps(user.uid);
+                        restoreFormDraftIfNeeded();
+                    }
+
                     if (profileData && profileData.mustChangePassword) {
                         document.getElementById('modal-force-password').classList.remove('hidden');
                     }
@@ -1270,6 +1282,7 @@
                     legacyCloudMaps = [];
                     rootCloudMaps = [];
                     document.getElementById('user-app-shell').classList.add('hidden');
+                    document.getElementById('admin-panel').classList.add('hidden');
                     document.getElementById('auth-screen').classList.remove('hidden');
                     if (!user && auth) {
                         try {
@@ -1525,9 +1538,10 @@
 
         async function handleLogoutUser() {
             if (!auth) return;
+            closeAdminPanel();
+            closeAccountModal();
             await signOut(auth);
             await signInAnonymously(auth);
-            closeAccountModal();
             showToast('Déconnecté');
         }
 
