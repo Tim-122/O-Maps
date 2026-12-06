@@ -120,7 +120,7 @@
         }
         #world-map {
             width: 100%;
-            height: calc(100vh - 8rem);
+            height: calc(100vh - 6.75rem);
             min-height: 440px;
             z-index: 10;
         }
@@ -155,37 +155,37 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- =====================================================================
-         ÉCRAN 1 : ACCUEIL & AUTHENTIFICATION OBLIGATOIRE (CONNEXION / INSCRIPTION)
+         ÉCRAN 1 : CONNEXION & INSCRIPTION ORIENTEUR (Plein écran, épuré)
          ===================================================================== -->
     <div id="auth-screen" class="min-h-screen flex flex-col justify-between bg-slate-50 px-4 py-8">
-        <div class="max-w-md w-full mx-auto my-auto">
-            <!-- En-tête Logo Topographique Orange -->
-            <div class="text-center mb-7">
-                <div class="w-20 h-20 rounded-3xl mx-auto mb-3.5 shadow-lg overflow-hidden border-2 border-white flex items-center justify-center" style="background-color: #EA5810;">
+        <div class="max-w-md w-full mx-auto my-auto space-y-6">
+            <!-- Logo Topographique O-Maps -->
+            <div class="text-center space-y-2.5">
+                <div class="w-16 h-16 rounded-3xl mx-auto overflow-hidden shadow-md flex items-center justify-center" style="background-color: #EA5810;">
                     <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                         <rect width="200" height="200" fill="#EA5810"/>
-                        <g fill="none" stroke="#FBF1DC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                        <g fill="none" stroke="#FBF1DC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
                             <path d="M 98,42 C 111,42 117,61 131,72 C 144,82 152,99 161,116 C 170,132 162,149 144,154 C 127,159 114,168 94,168 C 74,168 61,157 44,150 C 28,143 26,124 37,109 C 47,94 54,76 69,67 C 82,58 86,42 98,42 Z"/>
                             <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
                             <path d="M 96,66 C 104,66 108,78 117,86 C 125,94 130,106 135,117 C 140,127 134,136 123,139 C 112,142 104,146 92,146 C 80,146 72,139 63,134 C 54,129 53,119 60,110 C 67,101 72,89 81,83 C 89,78 90,66 96,66 Z"/>
                             <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
                             <path d="M 94,91 C 99,91 103,99 108,105 C 112,111 111,119 104,121 C 97,123 90,124 84,121 C 78,118 78,110 83,104 C 87,98 90,91 94,91 Z"/>
-                            <path d="M 43,149 C 49,141 60,142 66,147"/>
-                            <path d="M 65,86 C 72,82 81,85 84,91"/>
                         </g>
                     </svg>
                 </div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">O-Maps</h1>
-                <p class="text-xs text-slate-500 font-medium mt-1">Archive &amp; cartographie de Course d'Orientation</p>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">O-Maps</h1>
+                    <p class="text-xs font-medium text-slate-500">Ton archive personnelle de cartes de Course d'Orientation</p>
+                </div>
             </div>
 
-            <!-- Carte d'authentification -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
-                <div class="grid grid-cols-2 border-b border-slate-100 bg-slate-50/70 p-1.5 gap-1.5">
+            <!-- Carte Formulaire Connexion / Inscription -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 space-y-5">
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
                     <button type="button" id="tab-landing-login" onclick="switchLandingTab('login')"
                         class="py-2.5 text-xs font-bold rounded-2xl bg-forest-800 text-white shadow-sm transition">
-                        Connexion
+                        Se connecter
                     </button>
                     <button type="button" id="tab-landing-register" onclick="switchLandingTab('register')"
                         class="py-2.5 text-xs font-bold rounded-2xl text-slate-600 hover:bg-white transition">
@@ -193,19 +193,20 @@
                     </button>
                 </div>
 
-                <form id="landing-auth-form" onsubmit="handleLandingAuthSubmit(event)" class="p-6 space-y-4">
-                    <!-- Champs spécifiques Inscription -->
+                <div id="landing-auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+                <form onsubmit="handleLandingAuthSubmit(event)" class="space-y-3.5">
                     <div id="landing-name-group" class="hidden space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">NOM *</label>
-                                <input type="text" id="landing-last-name" oninput="this.value = formatLastName(this.value)" placeholder="Ex: MARTIN"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase focus:bg-white focus:border-forest-800 outline-none transition">
+                                <input type="text" id="landing-last-name" placeholder="Ex: MARTIN" oninput="this.value = formatLastName(this.value)"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold uppercase focus:bg-white focus:border-forest-800 outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Prénom(s) *</label>
-                                <input type="text" id="landing-first-name" oninput="this.value = formatFirstName(this.value)" placeholder="Ex: Camille"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
+                                <input type="text" id="landing-first-name" placeholder="Ex: Camille" oninput="this.value = formatFirstName(this.value)"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
                             </div>
                         </div>
 
@@ -213,8 +214,8 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Sexe *</label>
                                 <select id="landing-gender" onchange="updateLandingFfcoPreview()"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
-                                    <option value="">Sélectionner...</option>
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
+                                    <option value="">Choisir...</option>
                                     <option value="H">Homme (H)</option>
                                     <option value="D">Femme (D)</option>
                                 </select>
@@ -222,14 +223,14 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Date de naissance *</label>
                                 <input type="date" id="landing-birthdate" onchange="updateLandingFfcoPreview()"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Club CO</label>
                             <input type="text" id="landing-club" placeholder="Ex: SudRaid"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
                         </div>
 
                         <div id="landing-ffco-badge" class="hidden flex items-center justify-between px-3.5 py-2 rounded-xl bg-forest-50 border border-forest-200 text-xs">
@@ -241,50 +242,168 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Adresse e-mail *</label>
                         <input type="email" id="landing-email" required placeholder="orienteur@exemple.fr"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-xs font-bold text-slate-700">Mot de passe *</label>
                             <button type="button" id="btn-forgot-pwd" onclick="openForgotPasswordModal()"
-                                class="text-[11px] font-bold text-brand-600 hover:underline">
+                                class="text-[11px] font-bold text-forest-800 hover:underline">
                                 Mot de passe oublié ?
                             </button>
                         </div>
-                        <input type="password" id="landing-password" required minlength="6" placeholder="Minimum 6 caractères"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none transition">
+                        <input type="password" id="landing-password" required minlength="6" placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:border-forest-800 outline-none">
                     </div>
 
-                    <div id="landing-auth-error" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
-
                     <button type="submit" id="landing-auth-submit"
-                        class="w-full py-3 rounded-xl font-bold text-sm text-white bg-forest-800 hover:bg-forest-900 shadow-sm transition flex items-center justify-center gap-2">
+                        class="w-full py-3 rounded-2xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-xs shadow-sm transition">
                         <span>Se connecter</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </form>
             </div>
+        </div>
 
-            <!-- Accès Console Administrateur séparée -->
-            <div class="mt-6 text-center">
-                <button type="button" onclick="openAdminGateModal()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-white border border-transparent hover:border-slate-200 transition">
-                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
-                    <span>Espace Administrateur</span>
-                </button>
-            </div>
+        <div class="text-center pt-4">
+            <button type="button" onclick="openAdminGateModal()"
+                class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition">
+                Administration des comptes
+            </button>
         </div>
     </div>
 
     <!-- =====================================================================
-         ÉCRAN 2 : APPLICATION UTILISATEUR (LISTE / CARTE / STATS)
+         ÉCRAN 2 : APPLICATION UTILISATEUR (MENU LATÉRAL + EN-TÊTE OPTIMISÉ)
          ===================================================================== -->
-    <div id="user-app-shell" class="hidden min-h-screen flex flex-col">
-        <!-- En-tête fixe -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 py-3">
-            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
+    <div id="user-app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <!-- Fond sombre mobile pour fermer le menu latéral -->
+        <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
+        <!-- Menu latéral gauche (toujours ouvert sur ordi, tiroir au clic sur le logo sur mobile) -->
+        <aside id="app-sidebar"
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
+            <div class="p-4 space-y-5">
+                <!-- En-tête du menu latéral -->
+                <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow-sm flex items-center justify-center" style="background-color: #EA5810;">
+                            <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="200" height="200" fill="#EA5810"/>
+                                <g fill="none" stroke="#FBF1DC" stroke-width="6.5" stroke-linecap="round">
+                                    <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
+                                    <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
+                                    <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-base tracking-tight text-slate-900 block leading-none">O-Maps</span>
+                            <span class="text-[10px] font-semibold text-slate-400">Navigation</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeMobileSidebar()" class="lg:hidden p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Liens de navigation -->
+                <nav class="space-y-1.5">
+                    <button type="button" onclick="switchTab('list'); closeMobileSidebar();" id="nav-list"
+                        class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-forest-800 text-white font-bold text-xs shadow-xs transition">
+                        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+                        <span>Mes Cartes</span>
+                    </button>
+                    <button type="button" onclick="switchTab('map'); closeMobileSidebar();" id="nav-map"
+                        class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-slate-600 hover:bg-slate-100 font-semibold text-xs transition">
+                        <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                        <span>Carte interactive</span>
+                    </button>
+                    <button type="button" onclick="switchTab('stats'); closeMobileSidebar();" id="nav-stats"
+                        class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-slate-600 hover:bg-slate-100 font-semibold text-xs transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+                        <span>Statistiques</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Pied du menu latéral : Profil rapide & Gestion du compte -->
+            <div class="p-4 border-t border-slate-100 space-y-2.5 pb-8 lg:pb-4">
+                <div id="sidebar-club-box" class="hidden px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 flex items-center gap-2">
+                    <i data-lucide="flag" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
+                    <span id="sidebar-club-label" class="text-xs font-extrabold text-brand-700 truncate">Club</span>
+                </div>
+                <button type="button" onclick="closeMobileSidebar(); openAccountModal();"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-bold text-slate-800 transition">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="relative flex h-2 w-2 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <span id="sidebar-user-name" class="truncate">Mon compte</span>
+                    </span>
+                    <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Colonne principale (décalée de w-64 sur ordinateur) -->
+        <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+            <!-- En-tête supérieur compact et fluide sur mobile -->
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-3 sm:px-5 py-2.5">
+                <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+                    <!-- Gauche : Bouton Logo (ouvre le menu sur mobile) + Club -->
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" onclick="toggleMobileSidebar()" aria-label="Ouvrir le menu"
+                            class="lg:hidden flex items-center gap-2 p-1 pr-2 rounded-xl hover:bg-slate-100 active:scale-95 transition shrink-0">
+                            <div class="relative w-8 h-8 rounded-xl overflow-hidden shadow-xs flex items-center justify-center" style="background-color: #EA5810;">
+                                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="200" height="200" fill="#EA5810"/>
+                                    <g fill="none" stroke="#FBF1DC" stroke-width="6.5" stroke-linecap="round">
+                                        <path d="M 98,30 C 115,30 123,53 139,65 C 154,76 164,95 174,114 C 185,134 176,156 154,162 C 134,168 119,179 94,179 C 69,179 54,166 34,158 C 14,150 11,126 24,108 C 36,91 44,69 61,58 C 77,48 82,30 98,30 Z"/>
+                                        <path d="M 97,54 C 107,54 112,69 124,79 C 134,88 141,103 148,117 C 155,130 148,142 134,146 C 120,150 109,157 93,157 C 77,157 67,148 54,142 C 42,136 40,122 49,110 C 57,98 63,83 75,75 C 86,68 88,54 97,54 Z"/>
+                                        <path d="M 95,78 C 101,78 104,87 110,93 C 116,99 120,108 123,116 C 126,123 121,129 113,131 C 105,133 99,136 91,136 C 83,136 77,131 71,127 C 65,123 65,116 70,109 C 75,102 79,94 86,90 C 91,86 91,78 95,78 Z"/>
+                                    </g>
+                                </svg>
+                            </div>
+                            <i data-lucide="menu" class="w-4 h-4 text-slate-600"></i>
+                        </button>
+
+                        <span id="header-club-pill" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-extrabold bg-brand-50 text-brand-700 border border-brand-200 truncate max-w-[115px] sm:max-w-[200px]">
+                            <i data-lucide="flag" class="w-3 h-3 shrink-0 text-brand-500"></i>
+                            <span id="header-club-label" class="truncate">Club</span>
+                        </span>
+
+                        <span id="header-ffco-badge" class="hidden px-2 py-1 rounded-lg text-[10px] font-extrabold bg-forest-50 text-forest-800 border border-forest-200 shrink-0">H21</span>
+                    </div>
+
+                    <!-- Droite : Prénom + Nouvelle carte -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <button type="button" onclick="openAccountModal()"
+                            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition">
+                            <span class="relative flex h-2 w-2 shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span id="header-user-firstname" class="text-xs font-bold text-slate-800 max-w-[82px] sm:max-w-[130px] truncate">Orienteur</span>
+                        </button>
+
+                        <button type="button" onclick="openMapModal()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shadow-xs transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Nouvelle carte</span>
+                            <span class="sm:hidden">Nouvelle</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Contenu Principal -->
+            <main class="flex-1 pb-24">
+                <!-- VUE 1 : LISTE DES CARTES -->
+                <section id="view-list" class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+                    <!-- Barre de recherche et filtres -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
                     <div class="w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow-sm flex items-center justify-center" style="background-color: #EA5810;">
                         <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                             <rect width="200" height="200" fill="#EA5810"/>
@@ -493,28 +612,8 @@
                     </div>
                 </div>
             </section>
-        </main>
-
-        <!-- Barre de navigation inférieure fixe -->
-        <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-6 pt-1 safe-bottom">
-            <div class="max-w-md mx-auto grid grid-cols-3 h-14">
-                <button type="button" onclick="switchTab('list')" id="nav-list"
-                    class="flex flex-col items-center justify-center gap-0.5 text-forest-800 font-bold text-[11px]">
-                    <i data-lucide="layers" class="w-5 h-5"></i>
-                    <span>Mes Cartes</span>
-                </button>
-                <button type="button" onclick="switchTab('map')" id="nav-map"
-                    class="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-[11px]">
-                    <i data-lucide="map-pin" class="w-5 h-5"></i>
-                    <span>Carte</span>
-                </button>
-                <button type="button" onclick="switchTab('stats')" id="nav-stats"
-                    class="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-[11px]">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    <span>Statistiques</span>
-                </button>
-            </div>
-        </nav>
+            </main>
+        </div>
     </div>
 
     <!-- =====================================================================
@@ -1284,14 +1383,26 @@
             const headerClubPill = document.getElementById('header-club-pill');
             const headerClubEl = document.getElementById('header-club-label');
             const headerFfcoEl = document.getElementById('header-ffco-badge');
+            const sidebarUserEl = document.getElementById('sidebar-user-name');
+            const sidebarClubBox = document.getElementById('sidebar-club-box');
+            const sidebarClubEl = document.getElementById('sidebar-club-label');
 
             if (headerFirstEl) headerFirstEl.textContent = firstName;
+            if (sidebarUserEl) sidebarUserEl.textContent = fullName;
             if (headerClubPill && headerClubEl) {
                 if (club) {
                     headerClubEl.textContent = club;
                     headerClubPill.classList.remove('hidden');
                 } else {
                     headerClubPill.classList.add('hidden');
+                }
+            }
+            if (sidebarClubBox && sidebarClubEl) {
+                if (club) {
+                    sidebarClubEl.textContent = club;
+                    sidebarClubBox.classList.remove('hidden');
+                } else {
+                    sidebarClubBox.classList.add('hidden');
                 }
             }
             if (headerFfcoEl) {
@@ -2052,16 +2163,36 @@
         }
 
         /* ==========================================================================
-           7. AFFICHAGE LISTE, CARTE MONDE & STATISTIQUES
+           7. NAVIGATION LATÉRALE, AFFICHAGE LISTE, CARTE MONDE & STATISTIQUES
            ========================================================================== */
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                closeMobileSidebar();
+            }
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar) sidebar.classList.add('-translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
         function switchTab(tab) {
             ['list', 'map', 'stats'].forEach((t) => {
                 document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
                 const navBtn = document.getElementById('nav-' + t);
                 if (t === tab) {
-                    navBtn.className = 'flex flex-col items-center justify-center gap-0.5 text-forest-800 font-bold text-[11px]';
+                    navBtn.className = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-forest-800 text-white font-bold text-xs shadow-xs transition';
                 } else {
-                    navBtn.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-[11px]';
+                    navBtn.className = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-slate-600 hover:bg-slate-100 font-semibold text-xs transition';
                 }
             });
 
@@ -2447,6 +2578,8 @@
             closeAdminPanel,
             adminResetUserPassword,
             adminDeleteUserAccount,
+            toggleMobileSidebar,
+            closeMobileSidebar,
             switchTab,
             openAccountModal,
             closeAccountModal,
